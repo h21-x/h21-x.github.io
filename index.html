@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>H21x: free open-source desktop apps and tools</title>
+<meta name="description" content="Projects by H21x: a video summarizer for Windows, macOS and Linux, and MSI Power Control for MSI laptops. Free to download.">
+<link rel="canonical" href="https://h21-x.github.io/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="H21x: free open-source desktop apps and tools">
+<meta property="og:description" content="A video summarizer, MSI laptop power control and more. Free to download.">
+<meta property="og:url" content="https://h21-x.github.io/">
+<meta property="og:image" content="https://h21-x.github.io/summarizer.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%230a246a'/%3E%3Ctext x='8' y='12' font-family='monospace' font-size='9' font-weight='bold' text-anchor='middle' fill='%23fff'%3Ehx%3C/text%3E%3C/svg%3E">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"ProfilePage","mainEntity":{"@type":"Person","name":"H21x","url":"https://h21-x.github.io/","sameAs":["https://github.com/h21-x"]}}</script>
+<style>
+ *{box-sizing:border-box}
+ body{margin:0;min-height:100vh;background:#3a6e6e;background-image:radial-gradient(#ffffff14 1px,transparent 1px);background-size:4px 4px;
+   font:15px/1.5 Tahoma,"Segoe UI",sans-serif;color:#111;padding:16px 16px 56px}
+ .desk{max-width:1100px;margin:auto;display:grid;grid-template-columns:96px 1fr;gap:16px;align-items:start}
+ .icons{display:flex;flex-direction:column;gap:14px;position:sticky;top:16px}
+ .icons a{color:#fff;text-decoration:none;text-align:center;font-size:12px;line-height:1.25;text-shadow:1px 1px #000}
+ .icons svg,.icons img{width:40px;height:40px;display:block;margin:0 auto 4px}
+ .icons a:hover span,.icons a:focus span{background:#0a246a;outline:1px dotted #fff}
+ .stack{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px}
+ .win{background:#d4d0c8;border:2px solid;border-color:#fff #404040 #404040 #fff;padding:3px;box-shadow:4px 4px 0 #0004}
+ .wide{grid-column:1/-1}
+ .bar{display:flex;justify-content:space-between;align-items:center;background:linear-gradient(90deg,#0a246a,#4a7ac8);color:#fff;font-weight:bold;padding:3px 4px 3px 8px}
+ .bar h2{font-size:14px;margin:0}
+ .bar button{width:20px;height:18px;font:bold 12px/1 Tahoma;padding:0;cursor:pointer}
+ button,.btn{background:#d4d0c8;color:#000;border:2px solid;border-color:#fff #404040 #404040 #fff;font-family:inherit}
+ .btn{display:inline-block;text-decoration:none;font-weight:bold;padding:6px 14px;margin:4px 6px 0 0;cursor:pointer}
+ button:active,.btn:active{border-color:#404040 #fff #fff #404040}
+ .body{padding:10px 14px 14px}
+ .min .body{display:none}
+ .shot{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;object-position:top;border:2px solid;border-color:#404040 #fff #fff #404040;background:#fff}
+ pre{margin:0;background:#fff;border:2px solid;border-color:#404040 #fff #fff #404040;padding:12px;white-space:pre-wrap;font:14px/1.55 Consolas,monospace}
+ .tags{color:#444;font-size:12px}
+ .cursor{animation:b 1s steps(1) infinite}@keyframes b{50%{opacity:0}}
+ @media (prefers-reduced-motion:reduce){.cursor{animation:none}}
+ footer{position:fixed;left:0;right:0;bottom:0;background:#d4d0c8;border-top:2px solid #fff;display:flex;gap:6px;padding:4px;align-items:center}
+ footer button{padding:3px 10px;cursor:pointer;white-space:nowrap}
+ #tasks{display:flex;gap:4px;flex:1;overflow:hidden}
+ #tasks button{max-width:190px;overflow:hidden;text-overflow:ellipsis;font-size:12px}
+ #clock{border:2px solid;border-color:#404040 #fff #fff #404040;padding:2px 10px;font-size:13px}
+ #menu{position:fixed;left:4px;bottom:40px;width:220px;background:#d4d0c8;border:2px solid;border-color:#fff #404040 #404040 #fff;padding:3px;box-shadow:4px 4px 0 #0004}
+ #menu a{display:block;padding:7px 10px;color:#000;text-decoration:none}
+ #menu a:hover,#menu a:focus{background:#0a246a;color:#fff}
+ @media (max-width:640px){.desk{grid-template-columns:1fr}.icons{flex-direction:row;justify-content:center;position:static}.icons a{width:80px}.stack{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="desk">
+<nav class="icons" aria-label="Shortcuts">
+ <a href="https://h21-x.github.io/gemini-video-summarizer/"><img src="summarizer-icon.png" alt=""><span>Video Summarizer</span></a>
+ <a href="https://h21-x.github.io/msi-power-control/"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="6" fill="#1c1c22"/><path d="M8 28a12 12 0 1 1 24 0" fill="none" stroke="#e0533d" stroke-width="4"/><path d="M20 28l8-10" stroke="#fff" stroke-width="3"/></svg><span>MSI Power Control</span></a>
+ <a href="https://github.com/h21-x"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M4 10h12l4 4h16v18H4z" fill="#f4d46a" stroke="#6b5310" stroke-width="2"/></svg><span>GitHub</span></a>
+</nav>
+<main class="stack">
+ <section class="win wide" id="readme"><div class="bar"><h2>readme.txt - Notepad</h2><button title="Minimise">_</button></div><div class="body">
+  <h1 style="margin:0 0 8px;font-size:24px">Hi, this is H21x.</h1>
+<pre>I make small programs that fix things I run into.
+They are free. Pick a window below.<span class="cursor">_</span></pre></div></section>
+
+ <section class="win" id="summarizer" data-repo="gemini-video-summarizer"><div class="bar"><h2>Video Summarizer</h2><button title="Minimise">_</button></div><div class="body">
+  <img class="shot" src="summarizer.png" alt="Gemini Video Summarizer window" loading="lazy">
+  <p>Turns videos into written summaries with your own Google Gemini key. Works out the subject and shapes the notes to suit it.</p>
+  <p class="tags">Windows · macOS · Linux · Python</p>
+  <a class="btn" href="https://h21-x.github.io/gemini-video-summarizer/">Open page</a><a class="btn" href="https://github.com/h21-x/gemini-video-summarizer">Code</a></div></section>
+
+ <section class="win" id="power" data-repo="msi-power-control"><div class="bar"><h2>MSI Power Control</h2><button title="Minimise">_</button></div><div class="body">
+  <img class="shot" src="power.png" alt="MSI Power Control window" loading="lazy">
+  <p>One click switches power plan, MSI mode, fans and refresh rate. Also fixes keyboard backlight and Fn key troubles after sleep.</p>
+  <p class="tags">Windows 10 and 11 · MSI laptops</p>
+  <a class="btn" href="https://h21-x.github.io/msi-power-control/">Open page</a><a class="btn" href="https://github.com/h21-x/msi-power-control">Code</a></div></section>
+</main>
+</div>
+<div id="menu" hidden>
+ <a href="https://h21-x.github.io/gemini-video-summarizer/">Video Summarizer</a>
+ <a href="https://h21-x.github.io/msi-power-control/">MSI Power Control</a>
+ <a href="https://github.com/h21-x?tab=repositories">All repositories</a>
+</div>
+<footer><button id="start" aria-expanded="false"><b>Start</b></button><div id="tasks"></div><span id="clock"></span></footer>
+<script>
+const tasks = document.getElementById('tasks'), menu = document.getElementById('menu'), start = document.getElementById('start');
+function wire(win){
+  const task = document.createElement('button'), title = win.querySelector('h2').textContent;
+  task.textContent = title; tasks.appendChild(task);
+  const min = win.querySelector('.bar button');
+  min.onclick = () => win.classList.toggle('min');
+  task.onclick = () => { win.classList.remove('min'); win.scrollIntoView({behavior:'smooth', block:'center'}); };
+}
+document.querySelectorAll('.win').forEach(wire);
+start.onclick = e => { e.stopPropagation(); menu.hidden = !menu.hidden; start.setAttribute('aria-expanded', !menu.hidden); };
+document.addEventListener('click', () => { menu.hidden = true; });
+const tick = () => document.getElementById('clock').textContent = new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+tick(); setInterval(tick, 20000);
+
+// A repository made public later gets its own window without editing this page.
+fetch('https://api.github.com/users/h21-x/repos?per_page=100&sort=updated').then(r => r.ok ? r.json() : []).then(list => {
+  const have = new Set([...document.querySelectorAll('[data-repo]')].map(e => e.dataset.repo));
+  for (const repo of list) {
+    if (repo.fork || have.has(repo.name) || repo.name === 'h21-x.github.io') continue;
+    const win = document.createElement('section'); win.className = 'win';
+    win.innerHTML = '<div class="bar"><h2></h2><button title="Minimise">_</button></div><div class="body"><p></p><p class="tags"></p><a class="btn">Code</a></div>';
+    win.querySelector('h2').textContent = repo.name;
+    win.querySelector('p').textContent = repo.description || 'No description yet.';
+    win.querySelector('.tags').textContent = repo.language || '';
+    win.querySelector('a').href = repo.html_url;
+    document.querySelector('.stack').appendChild(win); wire(win);
+  }
+}).catch(() => {});
+</script>
+</body>
+</html>

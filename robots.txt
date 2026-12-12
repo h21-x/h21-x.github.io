@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://h21-x.github.io/sitemap.xml
