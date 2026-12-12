@@ -90,6 +90,10 @@
   @media (max-width:1150px){.desk{padding-right:0}}
  @media (max-width:700px){.win[data-repo]{width:100%;zoom:1}.desk{padding:0}.icons{position:static;width:auto;margin-bottom:18px;flex-direction:row;flex-wrap:wrap;justify-content:center}.icons>*{width:84px}
    #tasks button{flex-basis:44px}#tasks button span,#clock{display:none}}
+ #art{margin:0;padding:8px;background:#000;width:max-content;font:14.4px/16px "Courier New",Courier,monospace}
+ #art div{height:16px;white-space:nowrap}
+ #art i{display:inline-block;width:8px;height:16px;overflow:hidden;vertical-align:top;font-style:normal;white-space:pre}
+ @media (max-width:460px){#art{zoom:.8}}
 </style>
 </head>
 <body>
@@ -107,7 +111,7 @@
    <p class="mail"><button id="showmail" title="Email me" aria-label="Email me" aria-expanded="false"><img src="icon-mail-32.png" srcset="icon-mail-64.png 2x" width="32" height="32" alt=""></button>
     <span id="mailbox" hidden><a id="maillink"></a> <button id="copymail">Copy</button></span></p>
    <noscript><p>Turn on JavaScript to see my email.</p></noscript></div>
-   <canvas class="logo" id="art" width="768" height="416" role="img" aria-label="H21X in block letters" style="width:384px"></canvas></div></section>
+   <pre class="logo" id="art" role="img" aria-label="H21X in block letters"></pre></div></section>
 
  <section class="win" id="summarizer" data-title="Video Summarizer" data-icon="icon-summarizer" data-repo="gemini-video-summarizer">
   <div class="bar"><h2>Gemini Video Summarizer</h2></div>
@@ -234,8 +238,9 @@ api('users/h21-x/repos?per_page=100&sort=updated').then(list => {
 });
 </script>
 <script>
-// The H21X art is text: each entry is a line of characters with their text and background colours.
-// It forms through ░ ▒ ▓ on load, then a slow wave breaks it up and rebuilds it.
+// The H21X art is plain text on the page, one element per character. Each entry below is a line of
+// characters with their text and background colours. It forms through ░ ▒ ▓ once, then for ever a few
+// scattered characters dissolve and form again. Ten small text changes a second, so it costs next to nothing.
 (() => {
   const ART = [
     ['█▀▀▀█  █▀▀▀█ █▀▀▀▀▀▀▀▀▀▄   ▐▀▀▀▀█ █▀▀▀█  █▀▀▀█','aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa','kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk'],
@@ -251,60 +256,41 @@ api('users/h21-x/repos?per_page=100&sort=updated').then(list => {
     ['█▓▓▒▒▌ █▓▓▒▒ ░░▒▒▒▒▒▒▒▓▓█   █▓▓▒▒ █▓▓▒▒▌ █▓▓▒▒','ddddddadddddaddddddddddddaaadddddaddddddaddddd','kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk'],
     ['█▓▓▒▒▌ █▓▓▒▒  ░▒▒▒▒▒▒▒▓▓█   █▓▓▒▒ █▓▓▒▒▌ █▓▓▒▒','ddddddadddddaadddddddddddaaadddddaddddddaddddd','kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk']];
   const COLOUR = {k: '#000', d: '#555555', a: '#AAAAAA', w: '#FFFFFF', b: '#0000AA', l: '#5555FF'};
-  const c = document.getElementById('art'), g = c.getContext('2d');
-  const COLS = 46, ROWS = 12, W = 8, H = 16, SCALE = 2;  // one character is 8 x 16, drawn double for sharp screens
-  c.width = (COLS * W + 16) * SCALE; c.height = (ROWS * H + 16) * SCALE;
-  g.scale(SCALE, SCALE);
-  function shade(level, x, y, colour) {  // level 1 = ░, 2 = ▒, 3 = ▓
-    g.fillStyle = colour;
-    for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
-      const on = level === 2 ? (i + j) % 2 === 0 : (i + (j % 2) * 2) % 4 === 0;
-      if (level === 3 ? !on : on) g.fillRect(x + i, y + j, 1, 1);
+  const box = document.getElementById('art'), COLS = 46, ROWS = 12, cells = [];
+  for (let y = 0; y < ROWS; y++) {
+    const [chars, fg, bg] = ART[y], line = box.appendChild(document.createElement('div'));
+    for (let x = 0; x < COLS; x++) {
+      const el = line.appendChild(document.createElement('i'));
+      el.textContent = ' ';
+      if (chars[x] !== ' ' || bg[x] !== 'k') cells.push({el, x, y, ch: chars[x], fg: COLOUR[fg[x]], bg: COLOUR[bg[x]]});
     }
   }
-  function put(ch, x, y, fg, bg) {
-    g.fillStyle = bg; g.fillRect(x, y, W, H);
-    g.fillStyle = fg;
-    if (ch === '█') g.fillRect(x, y, W, H);
-    else if (ch === '▀') g.fillRect(x, y, W, H / 2);
-    else if (ch === '▄') g.fillRect(x, y + H / 2, W, H / 2);
-    else if (ch === '▌') g.fillRect(x, y, W / 2, H);
-    else if (ch === '▐') g.fillRect(x + W / 2, y, W / 2, H);
-    else if (ch !== ' ') shade('░▒▓'.indexOf(ch) + 1, x, y, fg);
+  const STAGES = [' ', '\u2591', '\u2592', '\u2593'];
+  function show(c, state) {  // 0 gone, 1..3 shades, 4 whole
+    c.el.textContent = state === 4 ? c.ch : STAGES[state];
+    c.el.style.color = c.fg;
+    c.el.style.background = state === 4 ? (c.ch === '\u2588' ? c.fg : c.bg) : '';
   }
-  // Each character is built once, bottom to top and left to right, and stays. Nothing is erased afterwards:
-  // a soft highlight just passes over the finished letters.
-  const LIGHT = {d: '#777777', a: '#D0D0D0', w: '#FFFFFF', b: '#2A2AE0', l: '#9090FF', k: '#000'};
-  const GROW = ['\u2591', '\u2592', '\u2593'];
-  const BUILD = 3.2, STEP = .5, EVERY = 7, SWEEP = 2.5;  // seconds
-  const shown = [];  // what each cell shows now, so only changed cells are drawn
-  function cell(x, y, state) {
-    const i = y * COLS + x;
-    if (shown[i] === state) return;
-    shown[i] = state;
-    const [chars, fg, bg] = ART[y], px = 8 + x * W, py = 8 + y * H;
-    if (state < 0) return put(' ', px, py, '#000', '#000');
-    if (state < 3) return chars[x] === ' ' && bg[x] === 'k' ? undefined : put(GROW[state], px, py, COLOUR[fg[x]], '#000');
-    const set = state === 4 ? LIGHT : COLOUR;
-    put(chars[x], px, py, set[fg[x]], set[bg[x]]);
-  }
-  g.fillStyle = '#000'; g.fillRect(0, 0, c.width, c.height);
-  let start, last = 0;
-  function frame(now) {
-    requestAnimationFrame(frame);
-    start ??= now;
-    if (now - last < 40 || !c.offsetParent) return;
-    last = now;
-    const t = (now - start) / 1000, wave = (t - BUILD - STEP) % EVERY - (EVERY - SWEEP);
-    const front = wave / SWEEP * (COLS + ROWS + 8) - 4;
-    for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) {
-      const age = t - (x / COLS * (BUILD - 1) + (ROWS - 1 - y) / ROWS);
-      let state = age < 0 ? -1 : age < STEP ? Math.floor(age / STEP * 3) : 3;
-      if (state === 3 && t > BUILD + STEP && wave >= 0 && Math.abs(x + y - front) < 2.5) state = 4;
-      cell(x, y, state);
+  const PATH = [3, 2, 1, 0, 1, 2, 3, 4];  // one character dissolving and forming again
+  const busy = new Set();
+  let tick = 0;
+  setInterval(() => {
+    if (document.hidden || !box.offsetParent) return;
+    tick++;
+    if (tick <= 40) {  // the first build, left to right and bottom to top
+      for (const c of cells) {
+        const state = Math.min(4, tick - Math.round(c.x * .6 + (ROWS - 1 - c.y) * .5));
+        if (state > 0) show(c, state);
+      }
+      return;
     }
-  }
-  requestAnimationFrame(frame);
+    const c = cells[Math.floor(Math.random() * cells.length)];
+    if (!busy.has(c)) { c.step = 0; busy.add(c); }
+    for (const c of busy) {
+      show(c, PATH[c.step++]);
+      if (c.step === PATH.length) busy.delete(c);
+    }
+  }, 100);
 })();
 </script>
 </body>
