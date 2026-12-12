@@ -67,8 +67,19 @@
  .mail{margin-top:14px!important;font-family:Tahoma,"Segoe UI",sans-serif}
  .mail{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
  .mail button{padding:4px 12px;font-size:13px}
- .note form{margin-top:12px}
- .note textarea{display:block;width:100%;box-sizing:border-box;resize:vertical;font:15px/1.5 Consolas,"Courier New",monospace;color:inherit;background:#fff;padding:6px 8px;border:2px solid;border-color:var(--lo) var(--hi) var(--hi) var(--lo);margin-bottom:8px}
+ .note .words{cursor:text}
+ #note{outline:none;white-space:pre-wrap;overflow-wrap:anywhere;caret-color:currentColor}
+ .caret{display:inline-block;width:2px;height:1.1em;vertical-align:text-bottom;background:currentColor;animation:blink 1.06s step-end infinite}
+ #note:focus+.caret,#note:not(:empty)+.caret{display:none}
+ @keyframes blink{50%{opacity:0}}
+ .note .type{margin-top:10px;cursor:text}
+ #note{display:inline-block;min-width:2px;vertical-align:text-bottom}
+ #note:not(:empty){display:block}
+ .hint{opacity:.5;margin-left:3px}
+ #note:not(:empty)~.hint{display:none}
+ .mail #send{padding:5px 10px 3px;height:44px;vertical-align:middle;font:bold 14px Tahoma,"Segoe UI",sans-serif}
+ .mail #send:not([hidden]){display:inline-flex;align-items:center;gap:8px}
+ .mail #showmail{height:44px;vertical-align:middle}
  #sendnote{font-size:13px}
  .mail #showmail{padding:5px 10px 3px}
  #showmail img{display:block}
@@ -110,12 +121,13 @@
 <main class="stack">
  <section class="win wide" id="readme" data-title="readme.txt" data-icon="icon-readme"><div class="bar"><h2>readme.txt - Notepad</h2></div>
   <div class="body sunk note"><div class="words"><h1>Hi, this is H21x.</h1>
-   <p>I design programs that fix things I run into.<br>They are free to download.<span class="cursor">_</span></p>
+   <p>I design programs that fix things I run into.<br>They are free to download.</p>
+   <p class="type"><span id="note" contenteditable="plaintext-only" spellcheck="false" role="textbox" aria-multiline="true" aria-label="Type a message to me"></span><span class="caret" aria-hidden="true"></span><span class="hint" aria-hidden="true">Type a message to me...</span></p>
    <p class="mail"><button id="showmail" title="Email me" aria-label="Email me" aria-expanded="false"><img src="icon-mail-32.png" srcset="icon-mail-64.png 2x" width="32" height="32" alt=""></button>
+    <button id="send" hidden><img src="icon-mail-32.png" srcset="icon-mail-64.png 2x" width="32" height="32" alt="">Send</button> <span id="sendnote" role="status"></span>
     <span id="mailbox" hidden><a id="maillink"></a> <button id="copymail">Copy</button></span></p>
    <noscript><p>Turn on JavaScript to see my email.</p></noscript>
-   <form id="write"><textarea id="note" rows="3" maxlength="1500" aria-label="Write me a message" placeholder="Type a message to me here..."></textarea>
-    <p><button id="send" type="submit" disabled>Send as email</button> <span id="sendnote" role="status"></span></p></form></div>
+</div>
    <pre class="logo" id="art" role="img" aria-label="H21X in block letters"></pre></div></section>
 
  <section class="win" id="summarizer" data-title="Video Summarizer" data-icon="icon-summarizer" data-repo="gemini-video-summarizer">
@@ -219,11 +231,21 @@ $('#showmail').onclick = () => {
   $('#mailbox').hidden = !open; $('#showmail').classList.toggle('down', open); $('#showmail').setAttribute('aria-expanded', open);
 };
 // a static page cannot send mail itself: this opens the visitor's own email app with the message filled in
-$('#note').oninput = () => { $('#send').disabled = !$('#note').value.trim(); };
-$('#write').onsubmit = e => {
-  e.preventDefault();
+const message = () => $('#note').innerText.trim().slice(0, 1500);
+$('#note').oninput = () => {
+  if (!$('#note').innerText.trim()) $('#note').textContent = '';  // so the resting cursor comes back
+  const typing = !!message();
+  $('#send').hidden = !typing; $('#showmail').hidden = typing;
+  if (typing) { $('#mailbox').hidden = true; $('#showmail').classList.remove('down'); $('#showmail').setAttribute('aria-expanded', false); }
+  $('#sendnote').textContent = '';
+};
+$('#readme .words').addEventListener('click', e => {  // a click anywhere on the text starts typing at the end
+  if (e.target.closest('button, a, #note')) return;
+  $('#note').focus(); const sel = getSelection(); sel.selectAllChildren($('#note')); sel.collapseToEnd();
+});
+$('#send').onclick = () => {
   location.href = 'mailto:' + ['h21x.redirecting', 'proton.me'].join('@') + '?subject=' + encodeURIComponent('Message from your website') +
-    '&body=' + encodeURIComponent($('#note').value.trim().replace(/\n/g, '\r\n'));
+    '&body=' + encodeURIComponent(message().replace(/\n/g, '\r\n'));
   $('#sendnote').textContent = 'Opening your email app. Press send there.';
 };
 $('#copymail').onclick = () => navigator.clipboard.writeText($('#maillink').textContent)
