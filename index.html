@@ -31,9 +31,18 @@
  .icons img{width:64px;height:64px;display:block;margin:0 auto 5px}
  .icons span{padding:0 3px}
  .icons :hover span,.icons :focus-visible span{background:#0a246a;outline:1px dotted #fff}
- .stack{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:start}
+ .stack{display:flex;flex-wrap:wrap;justify-content:center;gap:20px;align-items:flex-start;min-width:0}
  .win{position:relative;padding:3px;box-shadow:inset -1px -1px var(--mid),5px 5px 0 #0005;display:flex;flex-direction:column;min-width:0}
- .wide,.win.max{grid-column:1/-1}
+ .wide,.win.max{width:100%}
+ .win[data-repo],.win[id^=repo-]{width:336px;max-width:100%;font-size:12px}
+ .win.max[data-repo]{width:100%;font-size:14px}
+ .win[data-repo] h3{font-size:13.5px;margin:8px 0 3px}
+ .win[data-repo] .body{padding:8px 10px 10px}
+ .win[data-repo] .btn{padding:4px 10px}
+ .win[data-repo] .status,.win[data-repo] .for{font-size:11px}
+ .note{display:flex;flex-wrap:wrap;gap:18px;align-items:center;justify-content:space-between}
+ .words{flex:1 1 300px;min-width:0}
+ .logo{display:block;max-width:100%;height:auto}
  .win.flash{animation:flash .5s steps(2) 1}@keyframes flash{50%{box-shadow:0 0 0 4px #ffe066}}
  .bar{display:flex;align-items:center;gap:6px;background:linear-gradient(90deg,#7a7a7a,#b0b0b0);color:#e6e6e6;padding:3px 3px 3px 5px;touch-action:none;user-select:none}
  .active .bar{background:linear-gradient(90deg,#0a246a,#4a7ac8);color:#fff}
@@ -78,8 +87,7 @@
  #menu a{display:flex;align-items:center;gap:10px;padding:7px 10px;color:#000;text-decoration:none}
  #menu img{width:32px;height:32px}
  #menu a:hover,#menu a:focus{background:#0a246a;color:#fff}
- @media (max-width:900px){.stack{grid-template-columns:minmax(0,1fr)!important}}
- @media (max-width:700px){.desk{grid-template-columns:minmax(0,1fr)}.icons{flex-direction:row;flex-wrap:wrap;justify-content:center}.icons>*{width:84px}.stack{grid-template-columns:minmax(0,1fr)}
+  @media (max-width:700px){.win[data-repo]{width:100%}.desk{grid-template-columns:minmax(0,1fr)}.icons{flex-direction:row;flex-wrap:wrap;justify-content:center}.icons>*{width:84px}
    #tasks button{flex-basis:44px}#tasks button span,#clock{display:none}}
  @media (prefers-reduced-motion:reduce){.cursor,.win.flash{animation:none}}
 </style>
@@ -94,11 +102,12 @@
 </nav>
 <main class="stack">
  <section class="win wide" id="readme" data-title="readme.txt" data-icon="icon-readme.png"><div class="bar"><h2>readme.txt - Notepad</h2></div>
-  <div class="body sunk note"><h1>H21x</h1>
+  <div class="body sunk note"><div class="words"><h1>H21x</h1>
    <p>I design programs that fix things I run into.<br>They are free to download.<span class="cursor">_</span></p>
    <p class="mail"><button id="showmail" title="Email me" aria-label="Email me" aria-expanded="false"><img class="px" src="icon-mail.png" width="32" height="32" alt=""></button>
     <span id="mailbox" hidden><a id="maillink"></a> <button id="copymail">Copy</button></span></p>
-   <noscript><p>Turn on JavaScript to see my email.</p></noscript></div></section>
+   <noscript><p>Turn on JavaScript to see my email.</p></noscript></div>
+   <img class="logo px" src="logo.png" width="384" height="208" alt="H21X in block letters"></div></section>
 
  <section class="win" id="summarizer" data-title="Video Summarizer" data-icon="icon-summarizer.png" data-repo="gemini-video-summarizer">
   <div class="bar"><h2>Gemini Video Summarizer</h2></div>
