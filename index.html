@@ -44,6 +44,7 @@
  .bar{display:flex;align-items:center;gap:6px;background:linear-gradient(90deg,#7a7a7a,#b0b0b0);color:#e6e6e6;padding:3px 3px 3px 5px;touch-action:none;user-select:none}
  .active .bar{background:linear-gradient(90deg,#0a246a,#4a7ac8);color:#fff}
  .bar img{width:16px;height:16px}
+ .win[data-repo]:not(.max) .bar img{width:calc(16px / .805);height:calc(16px / .805)}
  .bar h2{font-size:13px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
  .bar button{width:19px;height:17px;padding:0;font:bold 11px/1 Tahoma;border-width:1px}
  .body{padding:12px 14px 14px;flex:1}
@@ -70,7 +71,7 @@
  .cursor{animation:b 1s steps(1) infinite}@keyframes b{50%{opacity:0}}
  footer{position:fixed;left:0;right:0;bottom:0;z-index:1000;display:flex;gap:6px;padding:3px;align-items:center;border-width:2px 0 0}
  footer button{display:flex;align-items:center;gap:6px;padding:3px 9px;height:30px;white-space:nowrap;min-width:0}
- footer img{width:18px;height:18px}
+ footer img{width:16px;height:16px}
  #start{font-weight:bold}
  #tasks{display:flex;gap:4px;flex:1;min-width:0}
  #tasks button{width:190px;flex:0 1 190px;overflow:hidden;font-size:12px}
@@ -91,24 +92,24 @@
 <body>
 <div class="desk">
 <nav class="icons" aria-label="Shortcuts">
- <button data-open="readme"><img src="icon-readme.png" alt=""><span>readme.txt</span></button>
- <button data-open="summarizer"><img src="icon-summarizer.png" alt=""><span>Video Summarizer</span></button>
- <button data-open="power"><img src="icon-power.png" alt=""><span>MSI Power Control</span></button>
- <a href="https://github.com/h21-x"><img src="icon-github.png" alt=""><span>GitHub</span></a>
+ <button data-open="readme"><img src="icon-readme-51.png" srcset="icon-readme-102.png 2x" width="51" height="51" alt=""><span>readme.txt</span></button>
+ <button data-open="summarizer"><img src="icon-summarizer-51.png" srcset="icon-summarizer-102.png 2x" width="51" height="51" alt=""><span>Video Summarizer</span></button>
+ <button data-open="power"><img src="icon-power-51.png" srcset="icon-power-102.png 2x" width="51" height="51" alt=""><span>MSI Power Control</span></button>
+ <a href="https://github.com/h21-x"><img src="icon-github-51.png" srcset="icon-github-102.png 2x" width="51" height="51" alt=""><span>GitHub</span></a>
 </nav>
 <main class="stack">
- <section class="win wide" id="readme" data-title="readme.txt" data-icon="icon-readme.png"><div class="bar"><h2>readme.txt - Notepad</h2></div>
+ <section class="win wide" id="readme" data-title="readme.txt" data-icon="icon-readme"><div class="bar"><h2>readme.txt - Notepad</h2></div>
   <div class="body sunk note"><div class="words"><h1>Hi, this is H21x.</h1>
    <p>I design programs that fix things I run into.<br>They are free to download.<span class="cursor">_</span></p>
-   <p class="mail"><button id="showmail" title="Email me" aria-label="Email me" aria-expanded="false"><img src="icon-mail.png" width="32" height="32" alt=""></button>
+   <p class="mail"><button id="showmail" title="Email me" aria-label="Email me" aria-expanded="false"><img src="icon-mail-32.png" srcset="icon-mail-64.png 2x" width="32" height="32" alt=""></button>
     <span id="mailbox" hidden><a id="maillink"></a> <button id="copymail">Copy</button></span></p>
    <noscript><p>Turn on JavaScript to see my email.</p></noscript></div>
-   <img class="logo px" src="logo.png" width="384" height="208" alt="H21X in block letters"></div></section>
+   <img class="logo px" src="logo.png" srcset="logo-2x.png 2x" width="384" height="208" alt="H21X in block letters"></div></section>
 
- <section class="win" id="summarizer" data-title="Video Summarizer" data-icon="icon-summarizer.png" data-repo="gemini-video-summarizer">
+ <section class="win" id="summarizer" data-title="Video Summarizer" data-icon="icon-summarizer" data-repo="gemini-video-summarizer">
   <div class="bar"><h2>Gemini Video Summarizer</h2></div>
   <div class="body">
-   <img class="shot sunk" src="summarizer.png" alt="Gemini Video Summarizer window">
+   <img class="shot sunk" src="summarizer-368.png" srcset="summarizer-736.png 2x" alt="Gemini Video Summarizer window">
    <h3>Turn any video link into clear notes. Free.</h3>
    <span class="for">Windows, macOS and Linux</span>
    <ul><li>Summarises YouTube and Instagram links, or your own video files</li>
@@ -118,10 +119,10 @@
   </div>
   <div class="status"><span>Free, MIT licence</span><span data-version="gemini-video-summarizer">Version 1.1.0</span></div></section>
 
- <section class="win" id="power" data-title="MSI Power Control" data-icon="icon-power.png" data-repo="msi-power-control">
+ <section class="win" id="power" data-title="MSI Power Control" data-icon="icon-power" data-repo="msi-power-control">
   <div class="bar"><h2>MSI Power Control</h2></div>
   <div class="body">
-   <img class="shot sunk" src="power.png" alt="MSI Power Control window">
+   <img class="shot sunk" src="power-368.png" srcset="power-736.png 2x" alt="MSI Power Control window">
    <h3>Power, fans and performance in one click. Free.</h3>
    <span class="for">For MSI laptops only (Windows 10 and 11)</span>
    <ul><li>Switches power plan, MSI mode, fans and refresh rate together</li>
@@ -134,12 +135,12 @@
 </div>
 
 <div id="menu" hidden><div class="side">H21x</div><div class="list">
- <a href="#readme" data-open="readme"><img src="icon-readme.png" alt="">About and email</a>
- <a href="https://h21-x.github.io/gemini-video-summarizer/"><img src="icon-summarizer.png" alt="">Video Summarizer</a>
- <a href="https://h21-x.github.io/msi-power-control/"><img src="icon-power.png" alt="">MSI Power Control</a>
- <a href="https://github.com/h21-x?tab=repositories"><img src="icon-github.png" alt="">All my code</a>
+ <a href="#readme" data-open="readme"><img src="icon-readme-32.png" srcset="icon-readme-64.png 2x" width="32" height="32" alt="">About and email</a>
+ <a href="https://h21-x.github.io/gemini-video-summarizer/"><img src="icon-summarizer-32.png" srcset="icon-summarizer-64.png 2x" width="32" height="32" alt="">Video Summarizer</a>
+ <a href="https://h21-x.github.io/msi-power-control/"><img src="icon-power-32.png" srcset="icon-power-64.png 2x" width="32" height="32" alt="">MSI Power Control</a>
+ <a href="https://github.com/h21-x?tab=repositories"><img src="icon-github-32.png" srcset="icon-github-64.png 2x" width="32" height="32" alt="">All my code</a>
 </div></div>
-<footer><button id="start" aria-expanded="false"><img class="px" src="icon-h21x.png" width="16" height="16" alt="">Start</button><div id="tasks"></div><span id="clock"></span></footer>
+<footer><button id="start" aria-expanded="false"><img class="px" src="icon-h21x.png" srcset="icon-h21x-32.png 2x" width="16" height="16" alt="">Start</button><div id="tasks"></div><span id="clock"></span></footer>
 
 <script>
 const $ = s => document.querySelector(s), tasks = $('#tasks'), menu = $('#menu'), start = $('#start');
@@ -169,7 +170,7 @@ function control(label, name, action){
 function wire(win){
   const bar = win.querySelector('.bar'), task = document.createElement('button');
   if (win.dataset.icon) {
-    for (const parent of [bar, task]) { const i = new Image(); i.src = win.dataset.icon; i.alt = ''; parent.prepend(i); }
+    for (const parent of [bar, task]) { const i = new Image(); i.srcset = win.dataset.icon + '-t32.png 2x'; i.src = win.dataset.icon + '-16.png'; i.alt = ''; parent.prepend(i); }
   }
   const label = document.createElement('span'); label.textContent = win.dataset.title; task.appendChild(label);
   tasks.appendChild(task); wins.set(win, task);
