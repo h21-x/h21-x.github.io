@@ -15,14 +15,11 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%230a246a'/%3E%3Ctext x='8' y='12' font-family='monospace' font-size='9' font-weight='bold' text-anchor='middle' fill='%23fff'%3Ehx%3C/text%3E%3C/svg%3E">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"ProfilePage","mainEntity":{"@type":"Person","name":"H21x","url":"https://h21-x.github.io/","sameAs":["https://github.com/h21-x"]}}</script>
 <style>
- /* MS Sans Serif, as redrawn by 98.css (MIT, see FONT-LICENSE.txt) */
- @font-face{font-family:"Retro Sans";src:url(ms_sans_serif.woff2) format("woff2");font-weight:400}
- @font-face{font-family:"Retro Sans";src:url(ms_sans_serif_bold.woff2) format("woff2");font-weight:700}
  :root{--face:#d4d0c8;--hi:#fff;--lo:#404040;--mid:#808080}
  *{box-sizing:border-box}
  [hidden]{display:none!important}
  body{margin:0;min-height:100vh;background:#3a6e6e;background-image:radial-gradient(#ffffff14 1px,transparent 1px);background-size:4px 4px;
-   font:11px/1.6 "Retro Sans",Tahoma,sans-serif;-webkit-font-smoothing:none;color:#111;padding:18px 16px 60px}
+   font:14px/1.5 Tahoma,"Segoe UI",sans-serif;color:#111;padding:18px 16px 60px}
  .px{image-rendering:pixelated}
  .raised,.win,button,.btn,footer,#menu{background:var(--face);border:2px solid;border-color:var(--hi) var(--lo) var(--lo) var(--hi);box-shadow:inset -1px -1px var(--mid)}
  button,.btn{color:#000;font:inherit;cursor:pointer}
@@ -30,16 +27,15 @@
  button:focus-visible,.btn:focus-visible,a:focus-visible{outline:1px dotted #000;outline-offset:-4px}
  .desk{max-width:1120px;margin:auto;display:grid;grid-template-columns:92px minmax(0,1fr);gap:20px;align-items:start}
  .icons{display:flex;flex-direction:column;gap:18px}
- .icons button,.icons a{background:none;border:0;box-shadow:none;color:#fff;text-decoration:none;text-align:center;font-size:11px;line-height:1.3;text-shadow:1px 1px #000;padding:0;cursor:pointer}
+ .icons button,.icons a{background:none;border:0;box-shadow:none;color:#fff;text-decoration:none;text-align:center;font-size:12px;line-height:1.3;text-shadow:1px 1px #000;padding:0;cursor:pointer}
  .icons img{width:51px;height:51px;display:block;margin:0 auto 5px}
  .icons span{padding:0 3px}
  .icons :hover span,.icons :focus-visible span{background:#0a246a;outline:1px dotted #fff}
  .stack{display:flex;flex-wrap:wrap;justify-content:center;gap:20px;align-items:stretch;min-width:0}
  .win{position:relative;padding:3px;box-shadow:inset -1px -1px var(--mid),5px 5px 0 #0005;display:flex;flex-direction:column;min-width:0}
  .wide,.win.max{width:100%}
- .win[data-repo],.win[id^=repo-]{width:494px;max-width:100%;zoom:.7;font-size:15.72px}   /* the same window, 30% smaller */
- .win.max[data-repo]{width:100%;zoom:1;font-size:11px}
- .win[data-repo] :is(.bar h2,h3,.for,.status){font-size:inherit}
+ .win[data-repo],.win[id^=repo-]{width:494px;max-width:100%;zoom:.7}   /* the same window, 30% smaller */
+ .win.max[data-repo]{width:100%;zoom:1}
  .note{display:flex;flex-wrap:wrap;gap:18px;align-items:center;justify-content:space-between}
  .words{flex:1 1 300px;min-width:0}
  .logo{display:block;max-width:100%;height:auto}
@@ -47,10 +43,10 @@
  .bar{display:flex;align-items:center;gap:6px;background:linear-gradient(90deg,#7a7a7a,#b0b0b0);color:#e6e6e6;padding:3px 3px 3px 5px;touch-action:none;user-select:none}
  .active .bar{background:linear-gradient(90deg,#0a246a,#4a7ac8);color:#fff}
  .bar img{width:16px;height:16px}
- .bar h2{font-size:11px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .bar h2{font-size:13px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
  .bar button{width:19px;height:17px;padding:0;font:bold 11px/1 Tahoma;border-width:1px}
  .body{padding:12px 14px 14px;flex:1}
- .status{display:flex;gap:2px;font-size:11px;color:#333}
+ .status{display:flex;gap:2px;font-size:12px;color:#333}
  .status span{border:1px solid;border-color:var(--mid) var(--hi) var(--hi) var(--mid);padding:1px 8px}
  .status span:first-child{flex:1}
  .sunk{border:2px solid;border-color:var(--lo) var(--hi) var(--hi) var(--lo)}
@@ -59,14 +55,14 @@
  .note{background:#ece9e0;padding:16px 18px;font-family:Consolas,"Courier New",monospace}
  .note h1{font:bold 26px/1.25 Consolas,"Courier New",monospace;margin:0 0 8px}
  .note p{margin:0;font-size:15px}
- h3{font-size:11px;margin:12px 0 4px}
+ h3{font-size:16px;margin:12px 0 4px}
  ul{margin:6px 0 10px;padding-left:18px}
- .for{display:inline-block;background:#ece9e0;border:1px solid #000;padding:2px 8px;font-size:11px;font-weight:bold}
+ .for{display:inline-block;background:#ece9e0;border:1px solid #000;padding:2px 8px;font-size:12px;font-weight:bold}
  .btn{display:inline-block;text-decoration:none;padding:6px 14px;margin:4px 6px 0 0}
  .btn.main{font-weight:bold;outline:1px solid #000}
  .mail{margin-top:14px!important;font-family:Tahoma,"Segoe UI",sans-serif}
  .mail{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
- .mail button{padding:4px 12px;font-size:11px}
+ .mail button{padding:4px 12px;font-size:13px}
  .mail #showmail{padding:5px 10px 3px}
  #showmail img{display:block}
  #maillink{font:15px Consolas,"Courier New",monospace;margin-right:8px;overflow-wrap:anywhere}
@@ -77,10 +73,10 @@
  #start{font-weight:bold}
  .flag{width:16px;height:16px;background:conic-gradient(#46be88 25%,#ecb450 0 50%,#4674a4 0 75%,#e05c50 0);border:1px solid #000}
  #tasks{display:flex;gap:4px;flex:1;min-width:0}
- #tasks button{width:190px;flex:0 1 190px;overflow:hidden;font-size:11px}
+ #tasks button{width:190px;flex:0 1 190px;overflow:hidden;font-size:12px}
  #tasks button span{overflow:hidden;text-overflow:ellipsis}
  #tasks button.down{font-weight:bold;background:#ece9e0}
- #clock{border:2px solid;border-color:var(--mid) var(--hi) var(--hi) var(--mid);padding:3px 10px;font-size:11px;white-space:nowrap}
+ #clock{border:2px solid;border-color:var(--mid) var(--hi) var(--hi) var(--mid);padding:3px 10px;font-size:12px;white-space:nowrap}
  #menu{position:fixed;left:3px;bottom:40px;z-index:1001;display:flex;padding:3px}
  #menu .side{background:linear-gradient(#4a7ac8,#0a246a);color:#fff;font-weight:bold;writing-mode:vertical-rl;transform:rotate(180deg);padding:8px 3px;letter-spacing:1px}
  #menu .list{width:230px}
