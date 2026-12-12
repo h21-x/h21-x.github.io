@@ -101,10 +101,8 @@
   @media (max-width:1150px){.desk{padding-right:0}}
  @media (max-width:700px){.win[data-repo]{width:100%;zoom:1}.desk{padding:0}.icons{position:static;width:auto;margin-bottom:18px;flex-direction:row;flex-wrap:wrap;justify-content:center}.icons>*{width:84px}
    #tasks button{flex-basis:44px}#tasks button span,#clock{display:none}}
- #art{margin:0;padding:8px;background:#000;width:max-content;font:14.4px/16px "Courier New",Courier,monospace}
- #art div{height:16px;white-space:nowrap}
- #art i{display:inline-block;width:8px;height:16px;overflow:hidden;vertical-align:top;font-style:normal;white-space:pre}
- @media (max-width:460px){#art{zoom:.8}}
+ #art{display:block;width:384px;max-width:100%;height:auto;aspect-ratio:384/208;background:#000;cursor:pointer;box-shadow:-1px 1px 0 #4a4a4a,-2px 2px 0 #404040,-3px 3px 0 #363636,-4px 4px 0 #2c2c2c,-5px 5px 0 #222,-8px 10px 12px #0007}
+ @media (max-width:460px){#art{width:307px}}
 </style>
 </head>
 <body>
@@ -124,7 +122,7 @@
     <span id="mailbox" hidden><a id="maillink"></a> <button id="copymail">Copy</button></span></p>
    <noscript><p>Turn on JavaScript to see my email.</p></noscript>
 </div>
-   <pre class="logo" id="art" role="img" aria-label="H21X in block letters"></pre></div></section>
+   <canvas class="logo" id="art" width="384" height="208" role="img" aria-label="H21X in block letters"></canvas></div></section>
 
  <section class="win" id="summarizer" data-title="Video Summarizer" data-icon="icon-summarizer" data-repo="gemini-video-summarizer">
   <div class="bar"><h2>Gemini Video Summarizer</h2></div>
@@ -269,59 +267,546 @@ api('users/h21-x/repos?per_page=100&sort=updated').then(list => {
 });
 </script>
 <script>
-// The H21X art is plain text on the page, one element per character. Each entry below is a line of
-// characters with their text and background colours. It forms through ░ ▒ ▓ once, then for ever a few
-// scattered characters dissolve and form again. Ten small text changes a second, so it costs next to nothing.
 (() => {
-  const ART = [
-    ['█▀▀▀█  █▀▀▀█ █▀▀▀▀▀▀▀▀▀▄   ▐▀▀▀▀█ █▀▀▀█  █▀▀▀█','aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa','kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk'],
-    ['░░░░░  ░░░░░ ░▄▄▄▄▄▄░░░░░  ░░░░░░ ░░░░░  ░░░░░','wbbbwaawbbbwawaaaaaabbbbwaawbbbbwawbbbwaawbbbw','akkkakkakkkakakkkkkkkkkkakkakkkkakakkkakkakkka'],
-    ['▒▒▒▒▒  ▒▒▒▒▒ ░░░░▒▒▒▒▒▒▒▒ ▐▒▒▒▒▒▒ ▒▒▒▒▒  ▒▒▒▒▒','wbbbwaawbbbwadddddddwbbbwawbbbbbwawbbbwaawbbbw','akkkakkakkkakkkkkkkkakkkakkkkkkkakakkkakkakkka'],
-    ['▓▓▓▓▓  ▓▓▓▓▓ ░░░░▒▒▒▓▓▓▓▓ ▌▓▓▓▓▓▓ ▓▓▓▓█ ▄▀▓▓▓▓','wbbbwaawbbbwadddddddwbbbwawbbbbbwawbbbwawwbbbw','akkkakkakkkakkkkkkkkakkkakbkkkkkakakkkkkkbkkka'],
-    ['████▀▀▀▀████  ▄▀▀▀▀▀█████ ▀▀█████ ▀████▀█████▀','wbbbwwwwbbbwaawwwwwwbbbbwawwwbbbwadwbbbwbbbbwd','akkkbbbbkkkakkkbbbbbkkkkakaaakkkkkkkkkkbkkkkkk'],
-    ['█░░░▄▄▄▄░░░█ █░░░░▄▄▄▄▄▄█ ▓░█░░░█ █░░░░░▄░░░░█','wlllwwwwlllwawllllwwwwwddaddwlllwawlllllwllllw','kbbbbbbbbbbkkbbbbbbbbbbakkkkbbbbbkkbbbbbbbbbbk'],
-    ['▓▒▒▒▓▓▓▓▒▒▒▓ ▓▒▒▒▓▒▒▒▓▓██ ▒░▓▒▒▒▓ ▓▒▒▒▄▄▓▒▒▒▒▓','dlllddddllldadlllddddddddadddllldadllladdwllld','abbbakkabbbakabbbakkkkkkkkkkabbbakabbbbakabbba'],
-    ['▒▓▓▓▒▓▓▒▓▓▓▒ ▒▓▓▓▒▒▒▒▓▓▀    ▒▓▓▓▒ ▒▓▓▓░▓▓░▓▓▓▒','dlllddddllldadllldddddddaaaadllldadlllwddwllld','abbbakkabbbakabbbakkkkkkkkkkabbbakabbbakkabbba'],
-    ['░███░▌ ░███░ ░████▄▄▄▄▄▄█   ░███░ ░███░▌ ░███░','dlllddadllldadllllllllllaaaadllldadlllddadllld','abbbakkabbbakabbbbaaaaaakkkkabbbakabbbakkabbba'],
-    ['█▄▄▄█▌ █▄▄▄█ ░▄▄▄▄▄▄▄▄▄▄█   █▄▄▄█ █▄▄▄█▌ █▄▄▄█','aaaaadaaaaaaaddaaaaaaaaaaaaaaaaaaaaaaaadaaaaaa','kbbbkkkkbbbkkkabbbbbbbbbkkkkkbbbkkkbbbkkkkbbbk'],
-    ['█▓▓▒▒▌ █▓▓▒▒ ░░▒▒▒▒▒▒▒▓▓█   █▓▓▒▒ █▓▓▒▒▌ █▓▓▒▒','ddddddadddddaddddddddddddaaadddddaddddddaddddd','kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk'],
-    ['█▓▓▒▒▌ █▓▓▒▒  ░▒▒▒▒▒▒▒▓▓█   █▓▓▒▒ █▓▓▒▒▌ █▓▓▒▒','ddddddadddddaadddddddddddaaadddddaddddddaddddd','kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk']];
-  const COLOUR = {k: '#000', d: '#555555', a: '#AAAAAA', w: '#FFFFFF', b: '#0000AA', l: '#5555FF'};
-  const box = document.getElementById('art'), COLS = 46, ROWS = 12, cells = [];
-  for (let y = 0; y < ROWS; y++) {
-    const [chars, fg, bg] = ART[y], line = box.appendChild(document.createElement('div'));
-    for (let x = 0; x < COLS; x++) {
-      const el = line.appendChild(document.createElement('i'));
-      el.textContent = ' ';
-      if (chars[x] !== ' ' || bg[x] !== 'k') cells.push({el, x, y, ch: chars[x], fg: COLOUR[fg[x]], bg: COLOUR[bg[x]]});
-    }
-  }
-  const STAGES = [' ', '\u2591', '\u2592', '\u2593'];
-  function show(c, state) {  // 0 gone, 1..3 shades, 4 whole
-    c.el.textContent = state === 4 ? c.ch : STAGES[state];
-    c.el.style.color = c.fg;
-    c.el.style.background = state === 4 ? (c.ch === '\u2588' ? c.fg : c.bg) : '';
-  }
-  const PATH = [3, 2, 1, 0, 1, 2, 3, 4];  // one character dissolving and forming again
-  const busy = new Set();
-  let tick = 0;
-  setInterval(() => {
-    if (document.hidden || !box.offsetParent) return;
-    tick++;
-    if (tick <= 40) {  // the first build, left to right and bottom to top
-      for (const c of cells) {
-        const state = Math.min(4, tick - Math.round(c.x * .6 + (ROWS - 1 - c.y) * .5));
-        if (state > 0) show(c, state);
-      }
-      return;
-    }
-    const c = cells[Math.floor(Math.random() * cells.length)];
-    if (!busy.has(c)) { c.step = 0; busy.add(c); }
-    for (const c of busy) {
-      show(c, PATH[c.step++]);
-      if (c.step === PATH.length) busy.delete(c);
-    }
-  }, 100);
+const HOME = [46,"BCCCBAABCCCBABCCCCCCCCCDAAAFCCCCBABCCCBAABCCCBGGGGGAAGGGGGAGDDDDDDGGGGGAAGGGGGGAGGGGGAAGGGGGHHHHHAAHHHHHAGGGGHHHHHHHHAFHHHHHHAHHHHHHHHHHHHIIIIIAAIIIIIAGGGGHHHIIIIIAEIIIIIIAHHIIIIIIIIHHBBBBCCCCBBBBAADCCCCCBBBBBACCBBBBBAGHHBBBBBBIHGBGGGDDDDGGGBABGGGGDDDDDDBAIGBGGGBAGHHBGGGGBIHGIHHHIIIIHHHIAIHHHIHHHIIBBAHGIHHHIAIIIHHIIHHIIIHIIIHIIHIIIHAHIIIHHHHIICAAAAHIIIHAIHIIIHHIIIHIGBBBGEAGBBBGAGBBBBDDDDDDBAAAGBBBGAGBBBGEIGBBBGBDDDBEABDDDBAGDDDDDDDDDDBAAABDDDBABDDDBEIBDDDBBIIHHEABIIHHAGGHHHHHHHIIBAAABIIHHABIIHHEABIIHHBIIHHEABIIHHAAGHHHHHHHIIBAAABIIHHABIIHHEABIIHH","5ng2gg5nggg11ng3gg6nggg5ng2gg5ngvn3hgvn2ggvn3hgvnggvn6ng4hgvn2ggvn4hgvnggvn3hgvn2ggvn3hg2vn3hgvn2ggvn3hgvngg7ogvn3hgvnggvg5hgvnggogvn3hg2vn3hgvnogvn3hgvn2ggvn3hgvngg7ogvn3hgvnggvh5hgvngg2ogvn2hg2vn2hgvn2ogvn3hg4vh3hgvn2ggvg5vh4hgvngg3vn3hgvggg3ogvn4hgvn3ogvg3ph4vh3phvgggvh4ph5vhonoggg2ogvh3phvhgg3ogvg4phvg3ogon3phon2ogon3phonggon3phon7oggg2ogon3phongg2ogon2ph2on2phon2ogon3phon2ogon3phonggon3phon6og4ggon3phonggogon3ph2on3phonogon3phonogggon3phonggon4ph6pnng3ggon3phonggon3phon2ogon3phonng3nhngogggng3nhngggogon9nhng3ggng3nhngggng3nhng2ogng3nhng6oggg5oggg12og3gg5oggg6oggg11oggg5og2gg11og3gg5oggg6oggg5og",[13,26,34],"blue","grey",1];
+const G = [" ","█","▀","▄","▌","▐","░","▒","▓","─","│","┌","┐","└","┘","├","┤","┬","┴","┼","■","·","∙","°","-"];
+const PAL = ['#000', '#00A', '#0A0', '#0AA', '#A00', '#A0A', '#A50', '#AAA', '#555', '#55F', '#5F5', '#5FF', '#F55', '#F5F', '#FF5', '#FFF'];
+const LOOKALIKE = [[17, 18], [32, 33], [16, 58]], APART = 25;
+const box = document.getElementById('art'), g = box.getContext('2d');
+const sheet = () => document.createElement('canvas');
+const A = sheet(), B = sheet(), F = sheet();  // the artwork on show, the next one, its mirrored form
+let arts = [HOME], tiles = new Map(), W = 0, Hh = 0, dot = 1;
+const cache = new Map();
+function unpack(id) {
+if (cache.has(id)) return cache.get(id);
+const [w, chars, packed, cuts, lead, second, solid] = arts[id];
+const col = packed.replace(/(\d*)([g-v])([g-v])/g, (m, n, f, b) => (f + b).repeat(+n || 1));
+const cells = [], rows = chars.length / w;
+for (let i = 0; i < chars.length; i++) {
+const ch = G[chars.charCodeAt(i) - 65], fg = PAL[col.charCodeAt(2 * i) - 103], bg = PAL[col.charCodeAt(2 * i + 1) - 103];
+if (ch !== ' ' || bg !== '#000') cells.push({x: i % w, y: i / w | 0, ch, fg, bg});
+}
+const art = {w, rows, cells, cuts, lead, second, solid};
+cache.set(id, art);
+if (cache.size > 6) cache.delete(cache.keys().next().value);
+return art;
+}
+const SHADE = {'░': (x, y) => !(x % 2 || y % 2), '▒': (x, y) => !((x + y) % 2), '▓': (x, y) => !(x % 2 && y % 2)};
+const LINES = {'─': 'lr', '│': 'ud', '┌': 'rd', '┐': 'ld', '└': 'ur', '┘': 'ul', '├': 'udr', '┤': 'udl', '┬': 'lrd', '┴': 'lru', '┼': 'lrud'};
+function tile(ch, fg, bg, cw) {
+const key = ch + fg + bg + cw;
+let t = tiles.get(key);
+if (t) return t;
+const h = cw * 2, mx = cw >> 1, my = h >> 1, s = Math.max(1, cw / 6 | 0), l = Math.max(1, cw / 8 | 0);
+t = sheet(); t.width = cw; t.height = h;
+const c = t.getContext('2d'), r = (x, y, w, hh) => c.fillRect(x, y, w, hh);
+c.fillStyle = bg; r(0, 0, cw, h); c.fillStyle = fg;
+if (ch === '█') r(0, 0, cw, h);
+else if (ch === '▀') r(0, 0, cw, my);
+else if (ch === '▄') r(0, my, cw, h - my);
+else if (ch === '▌') r(0, 0, mx, h);
+else if (ch === '▐') r(mx, 0, cw - mx, h);
+else if (SHADE[ch]) { for (let x = 0; x * s < cw; x++) for (let y = 0; y * s < h; y++) if (SHADE[ch](x, y)) r(x * s, y * s, s, s); }
+else if (ch === '■') r(0, my - mx, cw, cw);
+else if ('·∙°'.includes(ch)) r(mx - l, my - l, 2 * l, 2 * l);
+else if (ch === '-') r(0, my, cw, l);
+else if (LINES[ch]) {
+const d = LINES[ch];
+if (d.includes('l')) r(0, my, mx + l, l);
+if (d.includes('r')) r(mx, my, cw - mx, l);
+if (d.includes('u')) r(mx, 0, l, my + l);
+if (d.includes('d')) r(mx, my, l, h - my);
+}
+tiles.set(key, t);
+return t;
+}
+function readable() {
+const t = sheet(); t.width = t.height = 8;
+const c = t.getContext('2d', {willReadFrequently: true}); c.fillStyle = '#05a'; c.fillRect(0, 0, 8, 8);
+const d = c.getImageData(0, 0, 8, 8).data;
+for (let i = 0; i < d.length; i += 4) if (Math.abs(d[i]) > 3 || Math.abs(d[i + 1] - 85) > 3 || Math.abs(d[i + 2] - 170) > 3) return false;
+return true;
+}
+const exact = readable();
+function place(art) {
+const pad = Math.round(W * 8 / 384);
+const cw = Math.max(1, Math.floor(Math.min((W - 2 * pad) / art.w, (Hh - 2 * pad) / art.rows / 2)));
+return {cw, x: (W - cw * art.w) >> 1, y: (Hh - cw * 2 * art.rows) >> 1};
+}
+function render(art, on) {
+on.width = W; on.height = Hh;
+const c = on.getContext('2d', {willReadFrequently: true}), p = place(art);
+c.fillStyle = '#000'; c.fillRect(0, 0, W, Hh);
+for (const k of art.cells) c.drawImage(tile(k.ch, k.fg, k.bg, p.cw), p.x + k.x * p.cw, p.y + k.y * p.cw * 2);
+}
+const STROKES = [
+['.18,0 .18,1', '.18,.42 .82,.42', '.82,0 .82,1'],
+['0,.1 .85,.1 .85,.36 .55,.48 .18,.6 .18,.88 1,.88'],
+['0,.2 .6,0 .6,1'],
+['.15,0 .85,1', '.85,0 .15,1']];
+function penTimes(art) {
+const edges = [0, ...art.cuts, art.w];
+return STROKES.map((strokes, n) => {
+const mine = art.cells.filter(k => k.x >= edges[n] && k.x < edges[n + 1]);
+if (!mine.length) return [];
+const xs = mine.map(k => k.x), ys = mine.map(k => k.y);
+const x0 = Math.min(...xs), y0 = Math.min(...ys), sx = Math.max(...xs) - x0, sy = (Math.max(...ys) - y0) * 2;
+const segs = [];
+let length = 0;
+for (const stroke of strokes) {
+const pts = stroke.split(' ').map(p => p.split(',').map(Number)).map(([u, v]) => [u * sx, v * sy]);
+for (let i = 1; i < pts.length; i++) {
+const a = pts[i - 1], b = pts[i], d = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+segs.push({a, b, d, from: length}); length += d;
+}
+}
+return mine.map(k => {
+const px = k.x - x0, py = (k.y - y0) * 2;
+let best = Infinity, at = 0;
+for (const s of segs) {
+const u = Math.max(0, Math.min(1, ((px - s.a[0]) * (s.b[0] - s.a[0]) + (py - s.a[1]) * (s.b[1] - s.a[1])) / (s.d * s.d)));
+const d = Math.hypot(px - s.a[0] - u * (s.b[0] - s.a[0]), py - s.a[1] - u * (s.b[1] - s.a[1]));
+if (d < best - .2) { best = d; at = s.from + u * s.d; }
+}
+return {k, t: at / length, state: 4};
+});
+});
+}
+const PATCH = .035;
+const STAGES = [' ', '░', '▒', '▓'];
+const GOLD = 2 / (1 + Math.sqrt(5)), TRAVEL = [0];
+for (let i = 0; i < 100; i++) {  // add up the pen's speed, then use it as a table: time in, distance out
+const u = (i + .5) / 100, rise = u < GOLD;
+const wave = Math.sin(Math.PI / 2 * (rise ? u / GOLD : (1 - u) / (1 - GOLD))) ** 2, floor = rise ? .3 : .45;
+TRAVEL.push(TRAVEL[i] + floor + (1 - floor) * wave);
+}
+const travel = u => { const at = Math.max(0, Math.min(1, u)) * 100, i = Math.min(99, at | 0); return (TRAVEL[i] + (TRAVEL[i + 1] - TRAVEL[i]) * (at - i)) / TRAVEL[100]; };
+function square(p, q, state) {  // state 4 whole, 3..1 shades, 0 gone
+const x = p.x + q.k.x * p.cw, y = p.y + q.k.y * p.cw * 2;
+if (state === 4) g.drawImage(tile(q.k.ch, q.k.fg, q.k.bg, p.cw), x, y);
+else if (state) g.drawImage(tile(STAGES[state], q.k.fg, '#000', p.cw), x, y);
+else { g.fillStyle = '#000'; g.fillRect(x, y, p.cw, p.cw * 2); }
+}
+function penPlan(fromRight) {
+const order = chance(3) ? (fromRight ? [3, 2, 1, 0] : [0, 1, 2, 3]) : [[0, 3, 1, 2], [1, 2, 0, 3], [0, 2, 1, 3]][chance(3)];
+let start = 0, end = 0;
+const runs = order.map(n => {
+const time = 3200 + 340 * Math.sqrt(pen[n].length), run = {n, start, time};
+end = Math.max(end, start + time); start += time * (1 - GOLD) * .5;
+return run;
+});
+return {runs, end, back: fromRight};
+}
+function write(time) {
+const p = place(now);
+for (const run of plan.runs) {
+const at = (time - run.start) / run.time, head = -PATCH + travel(at) * (1 + 2 * PATCH);
+for (const q of pen[run.n]) {
+const t = plan.back ? 1 - q.t : q.t;
+const state = at <= 0 || at >= 1 ? 4 : Math.min(4, Math.floor(Math.abs(t - head) / PATCH * 4));
+if (state !== q.state) square(p, q, q.state = state);
+}
+}
+}
+function penRest() {
+const run = plan.runs.reduce((x, y) => y.start + y.time > x.start + x.time ? y : x), p = place(now);
+let best = null;
+for (const q of pen[run.n]) if (!best || (plan.back ? q.t < best.t : q.t > best.t)) best = q;
+return best ? {x: (p.x + (best.k.x + .5) * p.cw) * 368 / W, y: (p.y + (best.k.y + .5) * p.cw * 2) * 192 / Hh} : {x: 184, y: 96};
+}
+let bag = [], recent = [0];
+try { const saved = JSON.parse(localStorage.getItem('h21x-art')); const ids = list => list.filter(id => Number.isInteger(id) && id >= 0); if (saved) { bag = ids(saved.bag); recent = [...ids(saved.recent), 0]; } } catch (e) {}
+function pick() {
+const all = arts.map((x, i) => i);
+bag = bag.filter(id => id < arts.length);
+recent = recent.filter(id => id < arts.length);
+if (!bag.length) bag = all;
+const last = recent.slice(-APART);
+const partners = id => LOOKALIKE.filter(pair => pair.includes(id)).map(pair => pair[pair[0] === id ? 1 : 0]);
+const clear = id => !partners(id).some(o => last.includes(o));
+let pool = bag.filter(clear);
+if (!pool.length) pool = all.filter(id => clear(id) && !recent.includes(id));  // the round's leftovers wait their turn
+if (bag.length < 70) { const waiting = pool.filter(id => partners(id).some(o => bag.includes(o))); if (waiting.length) pool = waiting; }
+const lead = id => arts[id][4], second = id => arts[id][5], solid = id => arts[id][6], wide = id => arts[id][0] > 46;
+const before = recent[recent.length - 1], earlier = recent[recent.length - 2] ?? before;
+const prefer = test => { const kept = pool.filter(test); if (kept.length) pool = kept; };
+prefer(id => lead(id) !== lead(before));
+prefer(id => lead(id) !== lead(earlier));
+prefer(id => second(id) !== second(before));
+if (pool.length > 8) { prefer(id => solid(id) !== solid(before)); prefer(id => wide(id) !== wide(before)); }
+const fresh = pool.filter(id => !recent.slice(-20).includes(id));
+if (fresh.length) pool = fresh;
+const left = {}; for (const id of bag) left[lead(id)] = (left[lead(id)] || 0) + 1;
+const weight = pool.map(id => (left[lead(id)] || 1) ** 2);
+let at = Math.random() * weight.reduce((x, y) => x + y, 0), k = 0;
+while (at > weight[k]) at -= weight[k++];
+const id = pool[k];
+if (bag.includes(id)) bag.splice(bag.indexOf(id), 1);
+recent.push(id);
+if (recent.length > 60) recent.shift();
+try { localStorage.setItem('h21x-art', JSON.stringify({bag, recent})); } catch (e) {}
+return id;
+}
+const BAYER = [0, 32, 8, 40, 2, 34, 10, 42, 48, 16, 56, 24, 50, 18, 58, 26, 12, 44, 4, 36, 14, 46, 6, 38, 60, 28, 52, 20, 62, 30, 54, 22,
+3, 35, 11, 43, 1, 33, 9, 41, 51, 19, 59, 27, 49, 17, 57, 25, 15, 47, 7, 39, 13, 45, 5, 37, 63, 31, 55, 23, 61, 29, 53, 21];
+const BLACK = 0xff000000, STEPS = 1200;
+const chance = n => Math.random() * n | 0;
+const paint32 = hex => (BLACK | parseInt(hex[3] + hex[3], 16) << 16 | parseInt(hex[2] + hex[2], 16) << 8 | parseInt(hex[1] + hex[1], 16)) >>> 0;
+const pixels = canvas => new Uint32Array(canvas.getContext('2d').getImageData(0, 0, W, Hh).data.buffer);
+const GRAIN = {
+solid: () => 0,  // one clean edge
+cells: (x, y) => ((x / 6 | 0) * 73 + (y / 12 | 0) * 151) % 29 / 29,  // whole character blocks
+lines: (x, y) => ((y / 3 | 0) * 5 % 8 + .5) / 8,  // thin horizontal strokes
+dots: (x, y) => (BAYER[y % 8 * 8 + x % 8] + .5) / 64};
+const BAND = {solid: 0, cells: .3, lines: .34, dots: .36};
+function* melting(from, to, order, band, rough, glow, style) {
+const n = W * Hh, when = new Float32Array(n), k = dot, wx = 368 / W, hy = 192 / Hh;
+let low = 1e9, high = -1e9;
+for (let y = 0; y < Hh; y += k) for (let x = 0; x < W; x += k) {
+const cx = (x + k / 2) * wx, cy = (y + k / 2) * hy, noise = (((x / k) * 73 + (y / k) * 151 | 0) % 29) / 29 - .5;
+const t = order(cx, cy) + (style === 'dots' ? noise * (rough || 0) : 0);
+if (t < low) low = t; if (t > high) high = t;
+for (let j = y; j < y + k && j < Hh; j++) for (let i = x; i < x + k && i < W; i++) when[j * W + i] = t;
+if (x + k >= W && (y / k) % 6 === 5) yield;
+}
+const span = high - low || 1, key = new Uint16Array(n), count = new Uint32Array(STEPS + 1);
+for (let p = 0; p < n; p++) {
+const x = p % W, y = p / W | 0, grain = GRAIN[style](x / k | 0, y / k | 0);
+key[p] = ((when[p] - low) / span * (1 - band) + grain * band) * (STEPS - 1) | 0;
+count[key[p] + 1]++;
+if (x === W - 1 && y % 40 === 39) yield;
+}
+for (let i = 1; i <= STEPS; i++) count[i] += count[i - 1];
+const list = new Uint32Array(n), next = count.slice();
+for (let p = 0; p < n; p++) { list[next[key[p]]++] = p; if (p % 40000 === 39999) yield; }
+const tail = list[n - 1];  // where the front finishes: the pen starts on that side
+return {from, to, list, ends: count, at: 0, lit: 0, glow, style, endsRight: tail % W > W / 2};
+}
+function pour(m, image, out, u) {
+const reach = i => m.ends[Math.max(0, Math.min(STEPS, i))];
+if (m.glow) {  // a soft edge of the new colour, only where there is ink, so black stays black
+const dots = m.style === 'dots', ahead = reach(Math.round(u * STEPS) + (dots ? 45 : 16));
+for (; m.lit < ahead; m.lit++) {
+const p = m.list[m.lit], x = p % W / dot | 0, y = (p / W | 0) / dot | 0;
+if ((!dots || !(x & 1) && !(y & 1)) && (m.from[p] !== BLACK || m.to[p] !== BLACK)) out[p] = m.glow;
+}
+}
+const end = reach(Math.round(u * STEPS));
+for (; m.at < end; m.at++) { const p = m.list[m.at]; out[p] = m.to[p]; }
+g.putImageData(image, 0, 0);
+}
+const TONE = {'#00A': [-.7, .35], '#55F': [-.6, .6], '#0AA': [-.5, .55], '#5FF': [-.4, 1], '#0A0': [-.1, .45], '#5F5': [0, .9], '#A00': [.8, .55], '#F55': [1, .85],
+'#A50': [.7, .4], '#FF5': [.8, .9], '#A0A': [.2, .6], '#F5F': [.3, 1], '#AAA': [0, .2], '#555': [0, .1], '#FFF': [0, .45], '#000': [0, 0]};
+function traits(art) {
+let warm = 0, energy = 0, solid = 0, n = 0;
+const colours = {}, filled = new Set(art.cells.map(k => k.y * art.w + k.x));
+let across = 0, down = 0;
+for (const k of art.cells) {
+const c = k.ch === ' ' ? k.bg : k.fg, [w, e] = TONE[c];
+warm += w; energy += e; n++;
+if ('█▀▄▌▐▓'.includes(k.ch)) solid++;
+if (c !== '#000' && c !== '#555' && c !== '#AAA') colours[c] = (colours[c] || 0) + 1;
+if (k.x + 1 < art.w && filled.has(k.y * art.w + k.x + 1)) across++;
+if (filled.has((k.y + 1) * art.w + k.x)) down++;
+}
+const lead = Object.keys(colours).sort((x, y) => colours[y] - colours[x]);
+return {warm: warm / n, energy: energy / n, solid: solid / n, upright: down / (across + down || 1), light: lead[0] || '#FFF'};
+}
+function cloud(size) {
+const seed = Math.random() * 999;
+const at = (i, j) => { const v = Math.sin(i * 127.1 + j * 311.7 + seed) * 43758.5453; return v - Math.floor(v); };
+return (x, y) => {
+const i = Math.floor(x / size), j = Math.floor(y / size), u = x / size - i, v = y / size - j, a = u * u * (3 - 2 * u), b = v * v * (3 - 2 * v);
+return (at(i, j) * (1 - a) + at(i + 1, j) * a) * (1 - b) + (at(i, j + 1) * (1 - a) + at(i + 1, j + 1) * a) * b;
+};
+}
+function journey(t, from) {
+const angle = t.warm > .25 ? -Math.PI / 2 + (Math.random() - .5)  // warm art rises
+: (t.upright > .5 ? (from.x < 184 ? 0 : Math.PI) : (from.y < 96 ? Math.PI / 2 : -Math.PI / 2)) + (Math.random() - .5) * 1.2;
+const dx = Math.cos(angle), dy = Math.sin(angle), reach = Math.abs(dx) * 368 + Math.abs(dy) * 192;
+const lows = Math.min(0, dx * 368) + Math.min(0, dy * 192);
+const far = Math.hypot(Math.max(from.x, 368 - from.x), Math.max(from.y, 192 - from.y));
+const ring = (x, y) => Math.hypot(x - from.x, y - from.y) / far;
+const wall = (x, y) => (x * dx + y * dy - lows) / reach;
+const wide = 46 + 50 * Math.random(), turn = Math.random() < .5;
+const arcs = (x, y) => { const d = Math.hypot(x - from.x, y - from.y), k = Math.floor(d / wide), a = Math.atan2(Math.abs(y - from.y), Math.abs(x - from.x)) / (Math.PI / 2);
+return (k + ((k % 2 === 0) === turn ? a : 1 - a)) * wide / far; };
+const ink = cloud(22 + 60 * (1 - t.energy)), wave = 14 + 30 * Math.random();
+const mix = [[ring, Math.random() * (1 - t.solid * .5)], [wall, Math.random() * (.5 + t.solid)], [arcs, Math.random() ** 2 * 1.2]];
+const total = mix.reduce((sum, m) => sum + m[1], 0) || 1;
+const creep = .12 + .3 * Math.max(0, t.warm) + .2 * Math.random(), ripple = t.energy * .1 * Math.random();
+return (x, y) => mix.reduce((sum, [f, w]) => sum + f(x, y) * w, 0) / total + creep * ink(x, y) + ripple * Math.sin((x + y * 2) / wave);
+}
+const flip = (c, src, sx, sy) => { c.setTransform(sx, 0, 0, sy, sx < 0 ? W : 0, sy < 0 ? Hh : 0); c.drawImage(src, 0, 0); c.setTransform(1, 0, 0, 1, 0, 0); };
+function half(c, x, y, w, h, sx, sy) { c.save(); c.beginPath(); c.rect(x, y, w, h); c.clip(); flip(c, A, sx, sy); c.restore(); }
+function letters(c, order, turned) {
+const p = place(now), edges = [0, ...now.cuts, now.w].map(e => p.x + e * p.cw);
+c.fillStyle = '#000'; c.fillRect(0, 0, W, Hh);
+let at = p.x;
+for (const n of order) {
+const x = edges[n], w = edges[n + 1] - x;
+if (turned(n)) { c.setTransform(-1, 0, 0, 1, 2 * at + w, 0); c.drawImage(A, x, 0, w, Hh, at, 0, w, Hh); c.setTransform(1, 0, 0, 1, 0, 0); }
+else c.drawImage(A, x, 0, w, Hh, at, 0, w, Hh);
+at += w;
+}
+}
+const MIRRORS = {
+'left to right': c => flip(c, A, -1, 1),
+'top to bottom': c => flip(c, A, 1, -1),
+'half turn': c => flip(c, A, -1, -1),
+'top onto bottom': c => { flip(c, A, 1, 1); half(c, 0, Hh / 2, W, Hh / 2, 1, -1); },
+'bottom onto top': c => { flip(c, A, 1, 1); half(c, 0, 0, W, Hh / 2, 1, -1); },
+'left onto right': c => { flip(c, A, 1, 1); half(c, W / 2, 0, W / 2, Hh, -1, 1); },
+'right onto left': c => { flip(c, A, 1, 1); half(c, 0, 0, W / 2, Hh, -1, 1); },
+'four quarters': c => { flip(c, A, 1, 1); half(c, W / 2, 0, W / 2, Hh / 2, -1, 1); half(c, 0, Hh / 2, W / 2, Hh / 2, 1, -1); half(c, W / 2, Hh / 2, W / 2, Hh / 2, -1, -1); },
+'letters reversed': c => letters(c, [3, 2, 1, 0], () => false),
+'each letter mirrored': c => letters(c, [0, 1, 2, 3], () => true),
+'alternate letters mirrored': c => letters(c, [0, 1, 2, 3], n => n % 2 === 0)};
+const NX = 92, NY = 24;
+let masks = [];
+function makeMasks() {
+masks = [null, SHADE['░'], SHADE['▒'], SHADE['▓']].map(test => {
+if (!test) return null;
+const t = sheet(); t.width = t.height = 2 * dot;
+const c = t.getContext('2d');
+for (let x = 0; x < 2; x++) for (let y = 0; y < 2; y++) if (test(x, y)) c.fillRect(x * dot, y * dot, dot, dot);
+return g.createPattern(t, 'repeat');
+});
+}
+const LOOKS = [{}, {m: 1}, {m: 2}, {m: 3}, {glint: 1}, {glint: 2}, {next: true, m: 3}, {next: true, m: 2}, {next: true, m: 1}, {next: true}];
+const DONE = LOOKS.length - 1;
+let glints = [];
+function makeGlints(colour) {
+glints = [null, SHADE['░'], SHADE['▒']].map(test => {
+if (!test) return null;
+const t = sheet(); t.width = t.height = 2 * dot;
+const c = t.getContext('2d'); c.fillStyle = colour;
+for (let x = 0; x < 2; x++) for (let y = 0; y < 2; y++) if (test(x, y)) c.fillRect(x * dot, y * dot, dot, dot);
+return g.createPattern(t, 'repeat');
+});
+}
+const SWEEPS = {
+arcs() {
+const cx = chance(2) * 368, cy = chance(2) * 192, first = chance(2), most = Math.floor(Math.hypot(368, 192) / 64) + 1;
+return (x, y) => { const arc = Math.floor(Math.hypot(x - cx, y - cy) / 64), turn = Math.atan2(Math.abs(y - cy), Math.abs(x - cx)) / (Math.PI / 2);
+return (arc + ((arc + first) % 2 ? turn : 1 - turn)) / most; };
+},
+ripple() {
+const cx = chance(368), cy = chance(192), most = Math.hypot(Math.max(cx, 368 - cx), Math.max(cy, 192 - cy));
+return (x, y) => Math.hypot(x - cx, y - cy) / most;
+},
+diagonal() {
+const h = chance(2), v = chance(2);
+return (x, y) => ((h ? x : 368 - x) / 368 + (v ? y : 192 - y) / 192) / 2;
+},
+meet() {
+const across = chance(2), out = chance(2);
+return (x, y) => { const t = across ? Math.min(x, 368 - x) / 184 : Math.min(y, 192 - y) / 96; return out ? 1 - t : t; };
+}};
+const FIELDS = [null,
+() => { const cx = 60 + chance(248), cy = 40 + chance(112), m = Math.hypot(Math.max(cx, 368 - cx), Math.max(cy, 192 - cy)); return (x, y) => Math.hypot(x - cx, y - cy) / m; },
+() => (x, y) => 1 - y / 192,
+() => { const cx = chance(2) * 368; return (x, y) => Math.hypot(x - cx, 192 - y) / 415; },
+() => (x, y) => { const a = (x / 368 + y / 192) / 2, b = ((368 - x) / 368 + y / 192) / 2; return Math.min(1, 1.7 * Math.min(a, b)); },
+() => (x, y) => ((x / 16 | 0) * 7 % 23) / 22];
+function blockLeg(shape, t, from, time) {
+const order = SWEEPS[shape](), field = FIELDS[chance(FIELDS.length)], pull = field && field(), share = .45 + Math.random() * .35;
+const mood = {time, flicker: t.energy > .6 && chance(2), sparks: t.warm > .5, rough: t.warm > .3 ? .2 : 0};
+const when = new Float32Array(NX * NY);
+for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++) {
+const noise = ((i * 73 + j * 151) % 29) / 29 - .5, grain = (BAYER[(j % 8) * 8 + i % 8] / 63 - .5) * .05;
+const x = i * 4 + 2, y = j * 8 + 4, v = pull ? order(x, y) * (1 - share) + pull(x, y) * share : order(x, y);
+when[j * NX + i] = Math.max(0, Math.min(1, v + grain + noise * mood.rough));
+}
+return {time, mood, when, from, to: B, trail: .26 + Math.random() * .12, state: null};
+}
+const edge = (i, n, size) => Math.round(i * size / n);
+function blocks(leg, t) {
+const u = Math.min(1, t / leg.mood.time);
+if (!leg.state) { leg.state = new Uint8Array(NX * NY); g.drawImage(leg.from, 0, 0); }
+const {mood, trail, when, state, from} = leg, tick = t / 70 | 0;
+const smooth = mood.ease || (v => v * v * (3 - 2 * v));
+const p = u < 1 ? smooth(u) * (1 + trail) : 2 + trail;
+let left = 0;
+for (let n = 0; n < NX * NY; n++) {
+const local = (p - when[n]) / trail;
+let s = local <= 0 ? 0 : local >= 1 ? DONE : 1 + (local * (DONE - 1) | 0);
+if (s < DONE) left++;
+if (mood.flicker && s > 0 && s < DONE - 1 && (n + tick) % 5 === 0) s++;
+if (mood.sparks && local > -.6 && local < -.4 && (n * 7 + tick) % 23 === 0) s = 5;
+if (s === state[n]) continue;
+state[n] = s;
+const i = n % NX, j = n / NX | 0, x = edge(i, NX, W), y = edge(j, NY, Hh), w = edge(i + 1, NX, W) - x, h = edge(j + 1, NY, Hh) - y;
+const look = LOOKS[s];
+if (look.glint) { g.fillStyle = '#000'; g.fillRect(x, y, w, h); g.fillStyle = glints[look.glint]; g.fillRect(x, y, w, h); continue; }
+g.drawImage(look.next ? B : from, x, y, w, h, x, y, w, h);
+if (look.m) { g.fillStyle = masks[look.m]; g.fillRect(x, y, w, h); }
+}
+return !left;
+}
+let flipped_last = false, change = null, job = null, upcoming = null, lastKind = '';
+const soft = v => { const x = Math.max(0, Math.min(1, v)); return x * x * x * (x * (6 * x - 15) + 10); };
+const cutAt = (i, n, size) => Math.round(i * size / n);
+function order(n) {
+const way = chance(3), lag = .35 + Math.random() * .15;
+return (i, u) => soft((u - lag * (way === 0 ? i : way === 1 ? n - 1 - i : Math.abs(2 * i - n + 1)) / Math.max(1, n - 1)) / (1 - lag));
+}
+const MOVES = {
+rows() {  // rows slide out sideways and the new ones follow them in
+const n = [6, 12][chance(2)], at = order(n), side = chance(2) ? 1 : -1, alternate = Math.random() < .5;
+return (u, a, b) => { for (let i = 0; i < n; i++) {
+const y = cutAt(i, n, Hh), h = cutAt(i + 1, n, Hh) - y, way = alternate && i % 2 ? -side : side, shift = Math.round(at(i, u) * W) * way;
+g.drawImage(a, 0, y, W, h, shift, y, W, h); g.drawImage(b, 0, y, W, h, shift - way * W, y, W, h); } };
+},
+columns() {  // columns lift away and the new ones come up beneath them
+const n = [4, 8, 23][chance(3)], at = order(n), side = chance(2) ? 1 : -1, alternate = Math.random() < .5;
+return (u, a, b) => { for (let i = 0; i < n; i++) {
+const x = cutAt(i, n, W), w = cutAt(i + 1, n, W) - x, way = alternate && i % 2 ? -side : side, shift = Math.round(at(i, u) * Hh) * way;
+g.drawImage(a, x, 0, w, Hh, x, shift, w, Hh); g.drawImage(b, x, 0, w, Hh, x, shift - way * Hh, w, Hh); } };
+},
+blinds() {  // the new picture unrolls inside each band
+const n = [4, 6, 8][chance(3)], at = order(n), upright = chance(2), back = chance(2);
+return (u, a, b) => { g.drawImage(a, 0, 0); const size = upright ? W : Hh;
+for (let i = 0; i < n; i++) {
+const start = cutAt(i, n, size), full = cutAt(i + 1, n, size) - start, part = Math.round(at(i, u) * full), from = back ? start + full - part : start;
+if (part) upright ? g.drawImage(b, from, 0, part, Hh, from, 0, part, Hh) : g.drawImage(b, 0, from, W, part, 0, from, W, part); } };
+}};
+function* mirrorFor(source, wanted) {
+const names = Object.keys(MIRRORS), tries = wanted ? [wanted] : [0, 1, 2].map(() => names[chance(names.length)]);
+let best = null;
+for (const name of tries) {
+F.width = W; F.height = Hh; MIRRORS[name](F.getContext('2d', {willReadFrequently: true}));
+const picture = pixels(F);
+let differs = 0;
+for (let p = 0; p < picture.length; p += 17) if (picture[p] !== source[p]) differs++;
+if (!best || differs > best.differs) best = {name, picture, differs};
+yield;
+}
+return best;
+}
+const family = kind => GRAIN[kind] ? 'melt' : MOVES[kind] ? 'motion' : 'blocks';
+let deck = [];
+function deal() {
+const usable = list => list.filter(kind => exact || family(kind) !== 'melt');
+let choices = deck.filter(kind => !lastKind || family(kind) !== family(lastKind));
+if (!choices.length) {
+deck = deck.concat(usable(['blocks-arcs', 'blocks-ripple', 'blocks-diagonal', 'blocks-meet', ...Object.keys(GRAIN), ...Object.keys(MOVES)]).filter(kind => !deck.includes(kind)));
+choices = deck.filter(kind => !lastKind || family(kind) !== family(lastKind));
+}
+lastKind = choices[chance(choices.length)];
+deck.splice(deck.indexOf(lastKind), 1);
+return lastKind;
+}
+function* preparing(force, rest) {
+const id = force?.id ?? (arts.length > 1 ? (upcoming ??= pick()) : 0), next = unpack(id), t = traits(next);
+const from = rest || penRest();
+yield;
+render(now, A); yield;
+render(next, B); yield;
+const kind = force?.kind || deal();
+const swept = kind.startsWith('blocks-');
+makeGlints(t.light);
+const melted = !!GRAIN[kind], legs = [];
+const first = exact ? pixels(A) : null; yield;
+const image = exact ? new ImageData(new Uint8ClampedArray(first.slice().buffer), W, Hh) : null;
+const wants = force?.family === 'mirror' || (!force?.family && !flipped_last && Math.random() < .3);
+const time = (melted ? 5200 - 1800 * t.energy : swept ? 3400 - 1300 * t.energy : 3400 - 900 * t.energy) * (.9 + Math.random() * .2);
+const glow = paint32(t.light), rough = .05 + .12 * Math.max(0, t.warm);
+let mirror = null, source = A, pixelsNow = first;
+if (wants) {
+mirror = exact ? yield* mirrorFor(first, force?.mirror) : {name: force?.mirror || Object.keys(MIRRORS)[chance(Object.keys(MIRRORS).length)]};
+F.width = W; F.height = Hh; MIRRORS[mirror.name](F.getContext('2d', {willReadFrequently: true})); yield;
+if (exact) {
+const way = melted ? kind : 'solid';
+legs.push({time: time * .3, hold: 250, melt: yield* melting(first, mirror.picture, journey(t, from), BAND[way], 0, 0, way)});
+} else legs.push({time: 900, hold: 250, draw: MOVES.blinds(), from: A, to: F});
+source = F; pixelsNow = mirror.picture;
+}
+if (melted) {
+const last = pixels(B); yield;
+const melt = yield* melting(pixelsNow, last, journey(t, from), BAND[kind] && BAND[kind] + .1 * Math.random(), rough, glow, kind);
+legs.push({time: time * (mirror ? .8 : 1), melt});
+} else if (swept) legs.push(blockLeg(kind.slice(7), t, source, time));
+else legs.push({time, draw: MOVES[kind](), from: source, to: B});
+return {next, id, image, out: image && new Uint32Array(image.data.buffer), legs, start: 0,
+info: {id, name: mirror ? 'mirror' : kind, kind, mirror: mirror?.name || '', time: Math.round(time)}};
+}
+function work(task, budget) {
+const until = performance.now() + budget;
+while (!task.ready && performance.now() < until) { const r = task.steps.next(); if (r.done) task.ready = r.value; }
+return task.ready;
+}
+function start(ready) {
+change = ready; job = null;
+if (ready.id === upcoming) upcoming = null;
+flipped_last = ready.info.name === 'mirror';
+if (change.image) g.putImageData(change.image, 0, 0);
+window.lastChange = ready.info;
+}
+const begin = force => { job = null; start(work({steps: preparing(force)}, Infinity)); };
+function sweep(time) {
+const leg = change.legs[0], u = Math.max(0, Math.min(1, (time - change.start) / leg.time));
+if (leg.when) blocks(leg, time - change.start);
+else if (leg.melt) pour(leg.melt, change.image, change.out, u * .45 + u * u * (3 - 2 * u) * .55);
+else if (u < 1) { g.fillStyle = '#000'; g.fillRect(0, 0, W, Hh); leg.draw(u, leg.from, leg.to); }
+else g.drawImage(leg.to, 0, 0);
+if (time - change.start < leg.time * (leg.when ? 1.02 : 1) + (leg.hold || 0)) return false;
+if (change.legs.length === 1) return true;
+change.legs.shift();
+change.start = time;
+return false;
+}
+let now = unpack(0), pen = penTimes(now), plan = penPlan(false), clock = 0, last = 0, frame = 0, seen = true;
+function arrive() {
+const tail = change.legs[change.legs.length - 1].melt, right = tail ? tail.endsRight : Math.random() < .5;
+now = change.next; change = null;
+pen = penTimes(now); plan = penPlan(right); clock = 0;
+g.drawImage(B, 0, 0);
+}
+function step(stamp) {
+frame = 0;
+const gone = Math.max(0, Math.min(100, stamp - last)); last = stamp;
+clock += gone;
+if (!change) {
+write(clock);
+if (!job && clock >= plan.end - 2500) job = {steps: preparing(null, penRest())};
+if (job) work(job, 3);
+if (clock >= plan.end) { const ready = work(job, Infinity); clock = 0; start(ready); }
+} else if (sweep(clock)) arrive();
+schedule();
+}
+function schedule() {
+if (frame || document.hidden || !seen) return;
+if (!last) last = performance.now();
+frame = requestAnimationFrame(step);
+}
+function halt() { cancelAnimationFrame(frame); frame = 0; last = 0; }
+function size() {
+const r = box.getBoundingClientRect(), k = Math.min(3, window.devicePixelRatio || 1);
+const w = Math.round(r.width * k), h = Math.round(r.height * k);
+if (!w || (w === W && h === Hh)) return;
+W = w; Hh = h; box.width = w; box.height = h; dot = Math.max(1, Math.round(w / 384));
+tiles.clear(); job = null; makeMasks();
+if (change) { arrive(); }
+render(now, B); g.drawImage(B, 0, 0);
+for (const letter of pen) for (const q of letter) q.state = 4;
+}
+size();
+addEventListener('resize', size);
+if (window.ResizeObserver) new ResizeObserver(size).observe(box);
+document.addEventListener('visibilitychange', () => { halt(); schedule(); });
+if (window.IntersectionObserver) new IntersectionObserver(e => { seen = e[e.length - 1].isIntersecting; halt(); schedule(); }).observe(box);
+box.addEventListener('click', e => { if (change) return; halt(); for (const l of pen) for (const q of l) q.state = 4; clock = 0; begin(e.shiftKey ? {family: 'mirror'} : null); schedule(); });
+schedule();
+addEventListener('load', () => {
+const s = document.createElement('script');
+s.src = 'art.js?v=fc720d74';
+s.onload = () => { if (Array.isArray(window.H21X)) { arts = [HOME, ...window.H21X]; if (!bag.length) bag = window.H21X.map((x, i) => i + 1); } };
+document.head.appendChild(s);
+});
+window.h21x = {MIRRORS: Object.keys(MIRRORS), count: () => arts.length, pick, unpack,
+show(id) { halt(); seen = false; change = null; job = null; now = unpack(id); pen = penTimes(now); plan = penPlan(false); clock = 0; render(now, B); g.drawImage(B, 0, 0); },
+change(force) { seen = true; halt(); clock = 0; begin(force); schedule(); }, busy: () => !!change};
 })();
 </script>
 </body>
