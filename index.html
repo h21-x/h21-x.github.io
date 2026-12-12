@@ -3,114 +3,221 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>H21x: free open-source desktop apps and tools</title>
-<meta name="description" content="Projects by H21x: a video summarizer for Windows, macOS and Linux, and MSI Power Control for MSI laptops. Free to download.">
+<title>H21x: free desktop programs for Windows, macOS and Linux</title>
+<meta name="description" content="Programs by H21x: Gemini Video Summarizer for Windows, macOS and Linux, and MSI Power Control for MSI laptops. Free to download.">
 <link rel="canonical" href="https://h21-x.github.io/">
 <meta property="og:type" content="website">
-<meta property="og:title" content="H21x: free open-source desktop apps and tools">
-<meta property="og:description" content="A video summarizer, MSI laptop power control and more. Free to download.">
+<meta property="og:title" content="H21x: free desktop programs">
+<meta property="og:description" content="Gemini Video Summarizer, and MSI Power Control for MSI laptops. Free to download.">
 <meta property="og:url" content="https://h21-x.github.io/">
 <meta property="og:image" content="https://h21-x.github.io/summarizer.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%230a246a'/%3E%3Ctext x='8' y='12' font-family='monospace' font-size='9' font-weight='bold' text-anchor='middle' fill='%23fff'%3Ehx%3C/text%3E%3C/svg%3E">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"ProfilePage","mainEntity":{"@type":"Person","name":"H21x","url":"https://h21-x.github.io/","sameAs":["https://github.com/h21-x"]}}</script>
 <style>
+ :root{--face:#d4d0c8;--hi:#fff;--lo:#404040;--mid:#808080}
  *{box-sizing:border-box}
- body{margin:0;min-height:100vh;background:#3a6e6e;background-image:radial-gradient(#ffffff14 1px,transparent 1px);background-size:4px 4px;
-   font:15px/1.5 Tahoma,"Segoe UI",sans-serif;color:#111;padding:16px 16px 56px}
- .desk{max-width:1100px;margin:auto;display:grid;grid-template-columns:96px 1fr;gap:16px;align-items:start}
- .icons{display:flex;flex-direction:column;gap:14px;position:sticky;top:16px}
- .icons a{color:#fff;text-decoration:none;text-align:center;font-size:12px;line-height:1.25;text-shadow:1px 1px #000}
- .icons svg,.icons img{width:40px;height:40px;display:block;margin:0 auto 4px}
- .icons a:hover span,.icons a:focus span{background:#0a246a;outline:1px dotted #fff}
- .stack{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px}
- .win{background:#d4d0c8;border:2px solid;border-color:#fff #404040 #404040 #fff;padding:3px;box-shadow:4px 4px 0 #0004}
- .wide{grid-column:1/-1}
- .bar{display:flex;justify-content:space-between;align-items:center;background:linear-gradient(90deg,#0a246a,#4a7ac8);color:#fff;font-weight:bold;padding:3px 4px 3px 8px}
- .bar h2{font-size:14px;margin:0}
- .bar button{width:20px;height:18px;font:bold 12px/1 Tahoma;padding:0;cursor:pointer}
- button,.btn{background:#d4d0c8;color:#000;border:2px solid;border-color:#fff #404040 #404040 #fff;font-family:inherit}
- .btn{display:inline-block;text-decoration:none;font-weight:bold;padding:6px 14px;margin:4px 6px 0 0;cursor:pointer}
- button:active,.btn:active{border-color:#404040 #fff #fff #404040}
- .body{padding:10px 14px 14px}
- .min .body{display:none}
- .shot{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;object-position:top;border:2px solid;border-color:#404040 #fff #fff #404040;background:#fff}
- pre{margin:0;background:#fff;border:2px solid;border-color:#404040 #fff #fff #404040;padding:12px;white-space:pre-wrap;font:14px/1.55 Consolas,monospace}
- .tags{color:#444;font-size:12px}
+ [hidden]{display:none!important}
+ body{margin:0;min-height:100vh;background:#2f6f70;background-image:conic-gradient(#ffffff0c 25%,#0000 0 50%,#ffffff0c 0 75%,#0000 0);background-size:4px 4px;
+   font:14px/1.5 Tahoma,"Segoe UI",sans-serif;color:#111;padding:18px 16px 60px}
+ .px{image-rendering:pixelated}
+ .raised,.win,button,.btn,footer,#menu{background:var(--face);border:2px solid;border-color:var(--hi) var(--lo) var(--lo) var(--hi);box-shadow:inset -1px -1px var(--mid)}
+ button,.btn{color:#000;font:inherit;cursor:pointer}
+ button:active,.btn:active,button.down{border-color:var(--lo) var(--hi) var(--hi) var(--lo);box-shadow:inset 1px 1px var(--mid)}
+ button:focus-visible,.btn:focus-visible,a:focus-visible{outline:1px dotted #000;outline-offset:-4px}
+ .desk{max-width:1120px;margin:auto;display:grid;grid-template-columns:92px minmax(0,1fr);gap:20px;align-items:start}
+ .icons{display:flex;flex-direction:column;gap:18px}
+ .icons button,.icons a{background:none;border:0;box-shadow:none;color:#fff;text-decoration:none;text-align:center;font-size:12px;line-height:1.3;text-shadow:1px 1px #000;padding:0;cursor:pointer}
+ .icons img{width:48px;height:48px;display:block;margin:0 auto 5px}
+ .icons span{padding:0 3px}
+ .icons :hover span,.icons :focus-visible span{background:#0a246a;outline:1px dotted #fff}
+ .stack{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:start}
+ .win{position:relative;padding:3px;box-shadow:inset -1px -1px var(--mid),5px 5px 0 #0005;display:flex;flex-direction:column;min-width:0}
+ .wide,.win.max{grid-column:1/-1}
+ .win.flash{animation:flash .5s steps(2) 1}@keyframes flash{50%{box-shadow:0 0 0 4px #ffe066}}
+ .bar{display:flex;align-items:center;gap:6px;background:linear-gradient(90deg,#7a7a7a,#b0b0b0);color:#e6e6e6;padding:3px 3px 3px 5px;touch-action:none;user-select:none}
+ .active .bar{background:linear-gradient(90deg,#0a246a,#3f7fd0);color:#fff}
+ .bar img{width:16px;height:16px}
+ .bar h2{font-size:13px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .bar button{width:19px;height:17px;padding:0;font:bold 11px/1 Tahoma;border-width:1px}
+ .body{padding:12px 14px 14px;flex:1}
+ .status{display:flex;gap:2px;font-size:12px;color:#333}
+ .status span{border:1px solid;border-color:var(--mid) var(--hi) var(--hi) var(--mid);padding:1px 8px}
+ .status span:first-child{flex:1}
+ .sunk{border:2px solid;border-color:var(--lo) var(--hi) var(--hi) var(--lo)}
+ .shot{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;object-position:top;background:#fff}
+ .max .shot{aspect-ratio:auto;object-fit:contain}
+ .note{background:#fff;padding:16px 18px;font-family:Consolas,"Courier New",monospace}
+ .note h1{font:bold 26px/1.25 Consolas,"Courier New",monospace;margin:0 0 8px}
+ .note p{margin:0;font-size:15px}
+ h3{font-size:16px;margin:12px 0 4px}
+ ul{margin:6px 0 10px;padding-left:18px}
+ .for{display:inline-block;background:#ffffe1;border:1px solid #000;padding:2px 8px;font-size:12px;font-weight:bold}
+ .btn{display:inline-block;text-decoration:none;padding:6px 14px;margin:4px 6px 0 0}
+ .btn.main{font-weight:bold;outline:1px solid #000}
+ .mail{margin-top:14px!important;font-family:Tahoma,"Segoe UI",sans-serif}
+ .mail button{padding:4px 12px;font-size:13px}
+ #maillink{font:15px Consolas,"Courier New",monospace;margin-right:8px;overflow-wrap:anywhere}
  .cursor{animation:b 1s steps(1) infinite}@keyframes b{50%{opacity:0}}
- @media (prefers-reduced-motion:reduce){.cursor{animation:none}}
- footer{position:fixed;left:0;right:0;bottom:0;background:#d4d0c8;border-top:2px solid #fff;display:flex;gap:6px;padding:4px;align-items:center}
- footer button{padding:3px 10px;cursor:pointer;white-space:nowrap}
- #tasks{display:flex;gap:4px;flex:1;overflow:hidden}
- #tasks button{max-width:190px;overflow:hidden;text-overflow:ellipsis;font-size:12px}
- #clock{border:2px solid;border-color:#404040 #fff #fff #404040;padding:2px 10px;font-size:13px}
- #menu{position:fixed;left:4px;bottom:40px;width:220px;background:#d4d0c8;border:2px solid;border-color:#fff #404040 #404040 #fff;padding:3px;box-shadow:4px 4px 0 #0004}
- #menu a{display:block;padding:7px 10px;color:#000;text-decoration:none}
+ footer{position:fixed;left:0;right:0;bottom:0;z-index:1000;display:flex;gap:6px;padding:3px;align-items:center;border-width:2px 0 0}
+ footer button{display:flex;align-items:center;gap:6px;padding:3px 9px;height:30px;white-space:nowrap;min-width:0}
+ footer img{width:18px;height:18px}
+ #start{font-weight:bold}
+ .flag{width:16px;height:16px;background:conic-gradient(#3fb54a 25%,#f5c518 0 50%,#2f6fd6 0 75%,#e0533d 0);border:1px solid #000}
+ #tasks{display:flex;gap:4px;flex:1;min-width:0}
+ #tasks button{width:190px;flex:0 1 190px;overflow:hidden;font-size:12px}
+ #tasks button span{overflow:hidden;text-overflow:ellipsis}
+ #tasks button.down{font-weight:bold;background:#ece9e0}
+ #clock{border:2px solid;border-color:var(--mid) var(--hi) var(--hi) var(--mid);padding:3px 10px;font-size:12px;white-space:nowrap}
+ #menu{position:fixed;left:3px;bottom:40px;z-index:1001;display:flex;padding:3px}
+ #menu .side{background:linear-gradient(#3f7fd0,#0a246a);color:#fff;font-weight:bold;writing-mode:vertical-rl;transform:rotate(180deg);padding:8px 3px;letter-spacing:1px}
+ #menu .list{width:230px}
+ #menu a{display:flex;align-items:center;gap:10px;padding:7px 10px;color:#000;text-decoration:none}
+ #menu img{width:24px;height:24px}
  #menu a:hover,#menu a:focus{background:#0a246a;color:#fff}
- @media (max-width:640px){.desk{grid-template-columns:1fr}.icons{flex-direction:row;justify-content:center;position:static}.icons a{width:80px}.stack{grid-template-columns:1fr}}
+ @media (max-width:900px){.stack{grid-template-columns:minmax(0,1fr)!important}}
+ @media (max-width:700px){.desk{grid-template-columns:minmax(0,1fr)}.icons{flex-direction:row;flex-wrap:wrap;justify-content:center}.icons>*{width:84px}.stack{grid-template-columns:minmax(0,1fr)}
+   #tasks button{flex-basis:44px}#tasks button span,#clock{display:none}}
+ @media (prefers-reduced-motion:reduce){.cursor,.win.flash{animation:none}}
 </style>
 </head>
 <body>
 <div class="desk">
 <nav class="icons" aria-label="Shortcuts">
- <a href="https://h21-x.github.io/gemini-video-summarizer/"><img src="summarizer-icon.png" alt=""><span>Video Summarizer</span></a>
- <a href="https://h21-x.github.io/msi-power-control/"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="6" fill="#1c1c22"/><path d="M8 28a12 12 0 1 1 24 0" fill="none" stroke="#e0533d" stroke-width="4"/><path d="M20 28l8-10" stroke="#fff" stroke-width="3"/></svg><span>MSI Power Control</span></a>
- <a href="https://github.com/h21-x"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M4 10h12l4 4h16v18H4z" fill="#f4d46a" stroke="#6b5310" stroke-width="2"/></svg><span>GitHub</span></a>
+ <button data-open="readme"><img class="px" src="icon-readme.png" alt=""><span>readme.txt</span></button>
+ <button data-open="summarizer"><img class="px" src="icon-summarizer.png" alt=""><span>Video Summarizer</span></button>
+ <button data-open="power"><img class="px" src="icon-power.png" alt=""><span>MSI Power Control</span></button>
+ <a href="https://github.com/h21-x"><img class="px" src="icon-github.png" alt=""><span>GitHub</span></a>
 </nav>
 <main class="stack">
- <section class="win wide" id="readme"><div class="bar"><h2>readme.txt - Notepad</h2><button title="Minimise">_</button></div><div class="body">
-  <h1 style="margin:0 0 8px;font-size:24px">Hi, this is H21x.</h1>
-<pre>I make small programs that fix things I run into.
-They are free. Pick a window below.<span class="cursor">_</span></pre></div></section>
+ <section class="win wide" id="readme" data-title="readme.txt" data-icon="icon-readme.png"><div class="bar"><h2>readme.txt - Notepad</h2></div>
+  <div class="body sunk note"><h1>Hi, this is H21x.</h1>
+   <p>I design programs that fix things I run into.<br>They are free to download.<span class="cursor">_</span></p>
+   <p class="mail"><button id="showmail">Show my email</button>
+    <span id="mailbox" hidden><a id="maillink"></a> <button id="copymail">Copy</button></span></p>
+   <noscript><p>Turn on JavaScript to see my email.</p></noscript></div></section>
 
- <section class="win" id="summarizer" data-repo="gemini-video-summarizer"><div class="bar"><h2>Video Summarizer</h2><button title="Minimise">_</button></div><div class="body">
-  <img class="shot" src="summarizer.png" alt="Gemini Video Summarizer window" loading="lazy">
-  <p>Turns videos into written summaries with your own Google Gemini key. Works out the subject and shapes the notes to suit it.</p>
-  <p class="tags">Windows · macOS · Linux · Python</p>
-  <a class="btn" href="https://h21-x.github.io/gemini-video-summarizer/">Open page</a><a class="btn" href="https://github.com/h21-x/gemini-video-summarizer">Code</a></div></section>
+ <section class="win" id="summarizer" data-title="Video Summarizer" data-icon="icon-summarizer.png" data-repo="gemini-video-summarizer">
+  <div class="bar"><h2>Gemini Video Summarizer</h2></div>
+  <div class="body">
+   <img class="shot sunk" src="summarizer.png" alt="Gemini Video Summarizer window">
+   <h3>Videos in, written notes out</h3>
+   <span class="for">Windows, macOS and Linux</span>
+   <ul><li>Summarises YouTube and Instagram links, or your own video files</li>
+    <li>Writes the notes to suit the subject</li>
+    <li>Uses your own Google Gemini key</li></ul>
+   <a class="btn main" href="https://h21-x.github.io/gemini-video-summarizer/">Download</a><a class="btn" href="https://github.com/h21-x/gemini-video-summarizer">Source code</a>
+  </div>
+  <div class="status"><span>Free, MIT licence</span><span data-version="gemini-video-summarizer">Latest</span></div></section>
 
- <section class="win" id="power" data-repo="msi-power-control"><div class="bar"><h2>MSI Power Control</h2><button title="Minimise">_</button></div><div class="body">
-  <img class="shot" src="power.png" alt="MSI Power Control window" loading="lazy">
-  <p>One click switches power plan, MSI mode, fans and refresh rate. Also fixes keyboard backlight and Fn key troubles after sleep.</p>
-  <p class="tags">Windows 10 and 11 · MSI laptops</p>
-  <a class="btn" href="https://h21-x.github.io/msi-power-control/">Open page</a><a class="btn" href="https://github.com/h21-x/msi-power-control">Code</a></div></section>
+ <section class="win" id="power" data-title="MSI Power Control" data-icon="icon-power.png" data-repo="msi-power-control">
+  <div class="bar"><h2>MSI Power Control</h2></div>
+  <div class="body">
+   <img class="shot sunk" src="power.png" alt="MSI Power Control window">
+   <h3>Power modes and fans in one click</h3>
+   <span class="for">For MSI laptops only (Windows 10 and 11)</span>
+   <ul><li>Switches power plan, MSI mode, fans and refresh rate together</li>
+    <li>Cooler Boost, GPU overclock and battery charge limit</li>
+    <li>Fixes for the keyboard backlight and Fn keys after sleep</li></ul>
+   <a class="btn main" href="https://github.com/h21-x/msi-power-control/releases/latest">Download</a><a class="btn" href="https://h21-x.github.io/msi-power-control/">Read more</a><a class="btn" href="https://github.com/h21-x/msi-power-control">GitHub</a>
+  </div>
+  <div class="status"><span>Free download</span><span data-version="msi-power-control">Latest</span></div></section>
 </main>
 </div>
-<div id="menu" hidden>
- <a href="https://h21-x.github.io/gemini-video-summarizer/">Video Summarizer</a>
- <a href="https://h21-x.github.io/msi-power-control/">MSI Power Control</a>
- <a href="https://github.com/h21-x?tab=repositories">All repositories</a>
-</div>
-<footer><button id="start" aria-expanded="false"><b>Start</b></button><div id="tasks"></div><span id="clock"></span></footer>
+
+<div id="menu" hidden><div class="side">H21x</div><div class="list">
+ <a href="#readme" data-open="readme"><img class="px" src="icon-readme.png" alt="">About and email</a>
+ <a href="https://h21-x.github.io/gemini-video-summarizer/"><img class="px" src="icon-summarizer.png" alt="">Video Summarizer</a>
+ <a href="https://h21-x.github.io/msi-power-control/"><img class="px" src="icon-power.png" alt="">MSI Power Control</a>
+ <a href="https://github.com/h21-x?tab=repositories"><img class="px" src="icon-github.png" alt="">All my code</a>
+</div></div>
+<footer><button id="start" aria-expanded="false"><i class="flag"></i>Start</button><div id="tasks"></div><span id="clock"></span></footer>
+
 <script>
-const tasks = document.getElementById('tasks'), menu = document.getElementById('menu'), start = document.getElementById('start');
+const $ = s => document.querySelector(s), tasks = $('#tasks'), menu = $('#menu'), start = $('#start');
+const wins = new Map();   // window element -> its taskbar button
+const small = matchMedia('(max-width:700px)');
+let top_ = 1;
+
+function focusWin(win){
+  wins.forEach((task, w) => { w.classList.toggle('active', w === win); task.classList.toggle('down', w === win); });
+  if (win) win.style.zIndex = ++top_;
+}
+function hide(win){
+  win.hidden = true;
+  const next = [...wins.keys()].filter(w => !w.hidden).sort((a, b) => (b.style.zIndex || 0) - (a.style.zIndex || 0))[0];
+  focusWin(next);
+}
+function show(win){
+  win.hidden = false; wins.get(win).hidden = false; focusWin(win);
+  win.scrollIntoView({behavior: 'smooth', block: 'nearest'});
+  win.classList.remove('flash'); void win.offsetWidth; win.classList.add('flash');
+}
+function control(label, name, action){
+  const b = document.createElement('button');
+  b.textContent = label; b.title = name; b.setAttribute('aria-label', name); b.onclick = e => { e.stopPropagation(); action(); };
+  return b;
+}
 function wire(win){
-  const task = document.createElement('button'), title = win.querySelector('h2').textContent;
-  task.textContent = title; tasks.appendChild(task);
-  const min = win.querySelector('.bar button');
-  min.onclick = () => win.classList.toggle('min');
-  task.onclick = () => { win.classList.remove('min'); win.scrollIntoView({behavior:'smooth', block:'center'}); };
+  const bar = win.querySelector('.bar'), task = document.createElement('button');
+  if (win.dataset.icon) {
+    for (const parent of [bar, task]) { const i = new Image(); i.src = win.dataset.icon; i.alt = ''; i.className = 'px'; parent.prepend(i); }
+  }
+  const label = document.createElement('span'); label.textContent = win.dataset.title; task.appendChild(label);
+  tasks.appendChild(task); wins.set(win, task);
+  bar.append(
+    control('_', 'Minimise', () => hide(win)),
+    control('\u25a1', 'Maximise', () => { win.classList.toggle('max'); win.style.left = win.style.top = ''; show(win); }),
+    control('\u00d7', 'Close', () => { task.hidden = !!$('[data-open="' + win.id + '"]'); hide(win); }));  // no icon to reopen it: keep the button
+  // taskbar button: bring back, bring to front, or minimise if it is already in front
+  task.onclick = () => (!win.hidden && win.classList.contains('active')) ? hide(win) : show(win);
+  win.addEventListener('pointerdown', () => focusWin(win));
+  // drag by the title bar
+  bar.addEventListener('pointerdown', e => {
+    if (e.target.closest('button') || small.matches || e.button) return;
+    const x = e.clientX - parseFloat(win.style.left || 0), y = e.clientY - parseFloat(win.style.top || 0);
+    const move = m => { win.style.left = (m.clientX - x) + 'px'; win.style.top = (m.clientY - y) + 'px'; };
+    const up = () => { bar.removeEventListener('pointermove', move); bar.removeEventListener('pointerup', up); };
+    bar.setPointerCapture(e.pointerId); bar.addEventListener('pointermove', move); bar.addEventListener('pointerup', up);
+  });
 }
 document.querySelectorAll('.win').forEach(wire);
-start.onclick = e => { e.stopPropagation(); menu.hidden = !menu.hidden; start.setAttribute('aria-expanded', !menu.hidden); };
-document.addEventListener('click', () => { menu.hidden = true; });
-const tick = () => document.getElementById('clock').textContent = new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
-tick(); setInterval(tick, 20000);
+focusWin($('#readme'));
+document.querySelectorAll('[data-open]').forEach(b => b.onclick = e => { e.preventDefault(); e.stopPropagation(); closeMenu(); show($('#' + b.dataset.open)); });
 
+start.onclick = e => { e.stopPropagation(); menu.hidden = !menu.hidden; start.classList.toggle('down', !menu.hidden); start.setAttribute('aria-expanded', !menu.hidden); };
+const closeMenu = () => { menu.hidden = true; start.classList.remove('down'); start.setAttribute('aria-expanded', false); };
+document.addEventListener('click', e => { if (!menu.contains(e.target)) closeMenu(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeMenu(); });
+// The address is put together only on a click, so it is not sitting in the page for address-collecting bots.
+$('#showmail').onclick = () => {
+  const address = ['h21x.redirecting', 'proton.me'].join('@'), link = $('#maillink');
+  link.textContent = address; link.href = 'mailto:' + address;
+  $('#mailbox').hidden = false; $('#showmail').hidden = true;
+};
+$('#copymail').onclick = () => navigator.clipboard.writeText($('#maillink').textContent)
+  .then(() => { $('#copymail').textContent = 'Copied'; }, () => { $('#copymail').textContent = 'Select and copy it'; });
+const tick = () => $('#clock').textContent = new Date().toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'});
+tick(); setInterval(tick, 10000);
+
+const api = path => fetch('https://api.github.com/' + path).then(r => r.ok ? r.json() : null).catch(() => null);
+document.querySelectorAll('[data-version]').forEach(async el => {
+  const rel = await api('repos/h21-x/' + el.dataset.version + '/releases/latest');
+  if (rel && rel.tag_name) el.textContent = 'Version ' + rel.tag_name.replace(/^v/, '');
+});
 // A repository made public later gets its own window without editing this page.
-fetch('https://api.github.com/users/h21-x/repos?per_page=100&sort=updated').then(r => r.ok ? r.json() : []).then(list => {
+api('users/h21-x/repos?per_page=100&sort=updated').then(list => {
   const have = new Set([...document.querySelectorAll('[data-repo]')].map(e => e.dataset.repo));
-  for (const repo of list) {
+  for (const repo of list || []) {
     if (repo.fork || have.has(repo.name) || repo.name === 'h21-x.github.io') continue;
-    const win = document.createElement('section'); win.className = 'win';
-    win.innerHTML = '<div class="bar"><h2></h2><button title="Minimise">_</button></div><div class="body"><p></p><p class="tags"></p><a class="btn">Code</a></div>';
+    const win = document.createElement('section'); win.className = 'win'; win.id = 'repo-' + repo.name; win.dataset.title = repo.name;
+    win.innerHTML = '<div class="bar"><h2></h2></div><div class="body"><p></p><a class="btn">Source code</a></div>';
     win.querySelector('h2').textContent = repo.name;
-    win.querySelector('p').textContent = repo.description || 'No description yet.';
-    win.querySelector('.tags').textContent = repo.language || '';
+    win.querySelector('p').textContent = repo.description || '';
     win.querySelector('a').href = repo.html_url;
-    document.querySelector('.stack').appendChild(win); wire(win);
+    $('.stack').appendChild(win); wire(win);
   }
-}).catch(() => {});
+});
 </script>
 </body>
 </html>
