@@ -69,11 +69,11 @@
  .mail button{padding:4px 12px;font-size:13px}
  .note .words{cursor:text}
  #note{outline:none;white-space:pre-wrap;overflow-wrap:anywhere;caret-color:currentColor}
- .caret{display:inline-block;width:2px;height:1.1em;vertical-align:-.2em;background:currentColor;animation:blink 1.06s step-end infinite}
- #note:focus+.caret,#note:not(:empty)+.caret{display:none}
+ #note:empty{caret-color:transparent}  /* until something is typed, the drawn cursor below is the only one */
+ .caret{display:inline-block;position:relative;width:0;height:0}  /* takes no room, so no line can move */
+ .caret::after{content:'';position:absolute;left:0;bottom:-3px;width:2px;height:17px;background:currentColor;animation:blink 1.06s step-end infinite}
+ #note:not(:empty)+.caret{display:none}
  @keyframes blink{50%{opacity:0}}
- #note{display:inline-block;min-width:2px;vertical-align:baseline}
- #note:not(:empty){display:inline;vertical-align:baseline}
  .mail #send{padding:5px 10px 3px;height:44px;vertical-align:middle;font:bold 14px Tahoma,"Segoe UI",sans-serif}
  .mail #send:not([hidden]){display:inline-flex;align-items:center;gap:8px}
  .mail #showmail{height:44px;vertical-align:middle}
