@@ -47,6 +47,7 @@
  .win[data-repo]:not(.max) .bar img{width:calc(16px / .805);height:calc(16px / .805)}
  .bar h2{font-size:13px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
  .bar button{width:19px;height:17px;padding:0;font:bold 11px/1 Tahoma;border-width:1px}
+ .bar button.min::before{content:'';display:block;width:9px;height:2px;margin:0 auto;background:#000}
  .body{padding:12px 14px 14px;flex:1}
  .status{display:flex;gap:2px;font-size:12px;color:#333}
  .status span{border:1px solid;border-color:var(--mid) var(--hi) var(--hi) var(--mid);padding:1px 8px}
@@ -177,7 +178,7 @@ function wire(win){
   const label = document.createElement('span'); label.textContent = win.dataset.title; task.appendChild(label);
   tasks.appendChild(task); wins.set(win, task);
   bar.append(
-    control('_', 'Minimise', () => hide(win)),
+    Object.assign(control('', 'Minimise', () => hide(win)), {className: 'min'}),
     control('\u25a1', 'Maximise', () => { win.classList.toggle('max'); win.style.left = win.style.top = ''; show(win); }),
     control('\u00d7', 'Close', () => { task.hidden = !!$('[data-open="' + win.id + '"]'); hide(win); }));  // no icon to reopen it: keep the button
   // taskbar button: bring back, bring to front, or minimise if it is already in front
@@ -231,6 +232,46 @@ api('users/h21-x/repos?per_page=100&sort=updated').then(list => {
     $('.stack').appendChild(win); wire(win);
   }
 });
+</script>
+<script>
+// The H21X art assembles on load, then a slow ripple takes it apart and rebuilds it.
+(() => {
+  const img = document.querySelector('img.logo');
+  if (!img || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const art = new Image();
+  art.onload = () => {
+    const c = document.createElement('canvas'), cols = 48, rows = 26, s = art.naturalWidth / cols;
+    c.width = art.naturalWidth; c.height = art.naturalHeight; c.className = img.className;
+    c.setAttribute('role', 'img'); c.setAttribute('aria-label', img.alt);
+    const g = c.getContext('2d'), noise = Array.from({length: cols * rows}, () => Math.random());
+    g.imageSmoothingEnabled = false;
+    img.replaceWith(c);
+    const INTRO = 2, EVERY = 8, SWEEP = 3.5;  // seconds
+    let start, last = 0, whole = false;
+    function frame(now) {
+      requestAnimationFrame(frame);
+      start ??= now;
+      if (now - last < 40 || !c.offsetParent) return;
+      last = now;
+      const t = (now - start) / 1000, intro = t < INTRO, w = (t - INTRO) % EVERY - (EVERY - SWEEP);
+      if (!intro && w < 0 && whole) return;
+      whole = !intro && w < 0;
+      g.fillStyle = '#000'; g.fillRect(0, 0, c.width, c.height);
+      const front = -6 + w / SWEEP * (cols + 12);
+      for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
+        const r = noise[y * cols + x];
+        let k = 0;  // 0 = in place, 1 = gone
+        if (intro) k = 1 - Math.min(1, Math.max(0, (t - x / cols * 1.2 - r * .5) / .3));
+        else if (w >= 0) k = Math.max(0, 1 - Math.abs(x + r * 5 - front) / 6);
+        if (k >= 1) continue;
+        const d = s * (1 - .75 * k), shift = (r - .5) * k * s * 2;
+        g.drawImage(art, x * s, y * s, s, s, x * s + (s - d) / 2, y * s + (s - d) / 2 + shift, d, d);
+      }
+    }
+    requestAnimationFrame(frame);
+  };
+  art.src = devicePixelRatio > 1 ? 'logo-2x.png' : 'logo.png';
+})();
 </script>
 </body>
 </html>
