@@ -12,8 +12,8 @@
 <meta property="og:url" content="https://h21-x.github.io/">
 <meta property="og:image" content="https://h21-x.github.io/summarizer.png">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="favicon.ico" sizes="48x48">
-<link rel="icon" type="image/png" href="icon-h21x-96.png" sizes="96x96">
+<link rel="icon" href="favicon.ico?v=4" sizes="48x48">
+<link rel="icon" type="image/png" href="icon-h21x-96.png?v=4" sizes="96x96">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"ProfilePage","mainEntity":{"@type":"Person","name":"H21x","url":"https://h21-x.github.io/","sameAs":["https://github.com/h21-x"]}}</script>
 <style>
  :root{--face:#d4d0c8;--hi:#fff;--lo:#404040;--mid:#808080}
@@ -26,13 +26,13 @@
  button,.btn{color:#000;font:inherit;cursor:pointer}
  button:active,.btn:active,button.down{border-color:var(--lo) var(--hi) var(--hi) var(--lo);box-shadow:inset 1px 1px var(--mid)}
  button:focus-visible,.btn:focus-visible,a:focus-visible{outline:1px dotted #000;outline-offset:-4px}
- .desk{max-width:1120px;margin:auto;display:grid;grid-template-columns:92px minmax(0,1fr);gap:20px;align-items:start}
- .icons{display:flex;flex-direction:column;gap:18px}
+ .desk{position:relative;padding:0 100px}
+ .icons{position:absolute;left:-6px;top:0;width:88px;display:flex;flex-direction:column;gap:18px}
  .icons button,.icons a{background:none;border:0;box-shadow:none;color:#fff;text-decoration:none;text-align:center;font-size:12px;line-height:1.3;text-shadow:1px 1px #000;padding:0;cursor:pointer}
  .icons img{width:51px;height:51px;display:block;margin:0 auto 5px}
  .icons span{padding:0 3px}
  .icons :hover span,.icons :focus-visible span{background:#0a246a;outline:1px dotted #fff}
- .stack{display:flex;flex-wrap:wrap;justify-content:center;gap:20px;align-items:stretch;min-width:0}
+ .stack{display:flex;flex-wrap:wrap;justify-content:center;gap:20px;align-items:stretch;min-width:0;max-width:1008px;margin:0 auto}
  .win{position:relative;padding:3px;box-shadow:inset -1px -1px var(--mid),5px 5px 0 #0005;display:flex;flex-direction:column;min-width:0}
  .wide,.win.max{width:100%}
  .win[data-repo],.win[id^=repo-]{width:494px;max-width:100%;zoom:.805}   /* the whole window scaled: 70% of full size, then 15% up */
@@ -84,7 +84,8 @@
  #menu a{display:flex;align-items:center;gap:10px;padding:7px 10px;color:#000;text-decoration:none}
  #menu img{width:32px;height:32px}
  #menu a:hover,#menu a:focus{background:#0a246a;color:#fff}
-  @media (max-width:700px){.win[data-repo]{width:100%;zoom:1}.desk{grid-template-columns:minmax(0,1fr)}.icons{flex-direction:row;flex-wrap:wrap;justify-content:center}.icons>*{width:84px}
+  @media (max-width:1150px){.desk{padding-right:0}}
+ @media (max-width:700px){.win[data-repo]{width:100%;zoom:1}.desk{padding:0}.icons{position:static;width:auto;margin-bottom:18px;flex-direction:row;flex-wrap:wrap;justify-content:center}.icons>*{width:84px}
    #tasks button{flex-basis:44px}#tasks button span,#clock{display:none}}
  @media (prefers-reduced-motion:reduce){.cursor,.win.flash{animation:none}}
 </style>
@@ -140,7 +141,7 @@
  <a href="https://h21-x.github.io/msi-power-control/"><img src="icon-power-32.png" srcset="icon-power-64.png 2x" width="32" height="32" alt="">MSI Power Control</a>
  <a href="https://github.com/h21-x?tab=repositories"><img src="icon-github-32.png" srcset="icon-github-64.png 2x" width="32" height="32" alt="">All my code</a>
 </div></div>
-<footer><button id="start" aria-expanded="false"><img class="px" src="icon-h21x.png" srcset="icon-h21x-32.png 2x" width="16" height="16" alt="">Start</button><div id="tasks"></div><span id="clock"></span></footer>
+<footer><button id="start" aria-expanded="false"><img class="px" src="icon-h21x.png?v=4" srcset="icon-h21x-32.png?v=4 2x" width="16" height="16" alt="">Start</button><div id="tasks"></div><span id="clock"></span></footer>
 
 <script>
 const $ = s => document.querySelector(s), tasks = $('#tasks'), menu = $('#menu'), start = $('#start');
