@@ -67,6 +67,9 @@
  .mail{margin-top:14px!important;font-family:Tahoma,"Segoe UI",sans-serif}
  .mail{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
  .mail button{padding:4px 12px;font-size:13px}
+ .note form{margin-top:12px}
+ .note textarea{display:block;width:100%;box-sizing:border-box;resize:vertical;font:15px/1.5 Consolas,"Courier New",monospace;color:inherit;background:#fff;padding:6px 8px;border:2px solid;border-color:var(--lo) var(--hi) var(--hi) var(--lo);margin-bottom:8px}
+ #sendnote{font-size:13px}
  .mail #showmail{padding:5px 10px 3px}
  #showmail img{display:block}
  #maillink{font:15px Consolas,"Courier New",monospace;margin-right:8px;overflow-wrap:anywhere}
@@ -110,7 +113,9 @@
    <p>I design programs that fix things I run into.<br>They are free to download.<span class="cursor">_</span></p>
    <p class="mail"><button id="showmail" title="Email me" aria-label="Email me" aria-expanded="false"><img src="icon-mail-32.png" srcset="icon-mail-64.png 2x" width="32" height="32" alt=""></button>
     <span id="mailbox" hidden><a id="maillink"></a> <button id="copymail">Copy</button></span></p>
-   <noscript><p>Turn on JavaScript to see my email.</p></noscript></div>
+   <noscript><p>Turn on JavaScript to see my email.</p></noscript>
+   <form id="write"><textarea id="note" rows="3" maxlength="1500" aria-label="Write me a message" placeholder="Type a message to me here..."></textarea>
+    <p><button id="send" type="submit" disabled>Send as email</button> <span id="sendnote" role="status"></span></p></form></div>
    <pre class="logo" id="art" role="img" aria-label="H21X in block letters"></pre></div></section>
 
  <section class="win" id="summarizer" data-title="Video Summarizer" data-icon="icon-summarizer" data-repo="gemini-video-summarizer">
@@ -212,6 +217,14 @@ $('#showmail').onclick = () => {
   link.textContent = address; link.href = 'mailto:' + address;
   const open = $('#mailbox').hidden;
   $('#mailbox').hidden = !open; $('#showmail').classList.toggle('down', open); $('#showmail').setAttribute('aria-expanded', open);
+};
+// a static page cannot send mail itself: this opens the visitor's own email app with the message filled in
+$('#note').oninput = () => { $('#send').disabled = !$('#note').value.trim(); };
+$('#write').onsubmit = e => {
+  e.preventDefault();
+  location.href = 'mailto:' + ['h21x.redirecting', 'proton.me'].join('@') + '?subject=' + encodeURIComponent('Message from your website') +
+    '&body=' + encodeURIComponent($('#note').value.trim().replace(/\n/g, '\r\n'));
+  $('#sendnote').textContent = 'Opening your email app. Press send there.';
 };
 $('#copymail').onclick = () => navigator.clipboard.writeText($('#maillink').textContent)
   .then(() => { $('#copymail').textContent = 'Copied'; }, () => { $('#copymail').textContent = 'Select and copy it'; });
