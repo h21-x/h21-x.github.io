@@ -18,7 +18,7 @@
  :root{--face:#d4d0c8;--hi:#fff;--lo:#404040;--mid:#808080}
  *{box-sizing:border-box}
  [hidden]{display:none!important}
- body{margin:0;min-height:100vh;background:#2f6f70;background-image:conic-gradient(#ffffff0c 25%,#0000 0 50%,#ffffff0c 0 75%,#0000 0);background-size:4px 4px;
+ body{margin:0;min-height:100vh;background:#3a6e6e;background-image:radial-gradient(#ffffff14 1px,transparent 1px);background-size:4px 4px;
    font:14px/1.5 Tahoma,"Segoe UI",sans-serif;color:#111;padding:18px 16px 60px}
  .px{image-rendering:pixelated}
  .raised,.win,button,.btn,footer,#menu{background:var(--face);border:2px solid;border-color:var(--hi) var(--lo) var(--lo) var(--hi);box-shadow:inset -1px -1px var(--mid)}
@@ -36,7 +36,7 @@
  .wide,.win.max{grid-column:1/-1}
  .win.flash{animation:flash .5s steps(2) 1}@keyframes flash{50%{box-shadow:0 0 0 4px #ffe066}}
  .bar{display:flex;align-items:center;gap:6px;background:linear-gradient(90deg,#7a7a7a,#b0b0b0);color:#e6e6e6;padding:3px 3px 3px 5px;touch-action:none;user-select:none}
- .active .bar{background:linear-gradient(90deg,#0a246a,#3f7fd0);color:#fff}
+ .active .bar{background:linear-gradient(90deg,#0a246a,#4a7ac8);color:#fff}
  .bar img{width:16px;height:16px}
  .bar h2{font-size:13px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
  .bar button{width:19px;height:17px;padding:0;font:bold 11px/1 Tahoma;border-width:1px}
@@ -45,14 +45,14 @@
  .status span{border:1px solid;border-color:var(--mid) var(--hi) var(--hi) var(--mid);padding:1px 8px}
  .status span:first-child{flex:1}
  .sunk{border:2px solid;border-color:var(--lo) var(--hi) var(--hi) var(--lo)}
- .shot{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;object-position:top;background:#fff}
+ .shot{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;object-position:top;background:#ece9e0;filter:brightness(.95)}
  .max .shot{aspect-ratio:auto;object-fit:contain}
- .note{background:#fff;padding:16px 18px;font-family:Consolas,"Courier New",monospace}
+ .note{background:#ece9e0;padding:16px 18px;font-family:Consolas,"Courier New",monospace}
  .note h1{font:bold 26px/1.25 Consolas,"Courier New",monospace;margin:0 0 8px}
  .note p{margin:0;font-size:15px}
  h3{font-size:16px;margin:12px 0 4px}
  ul{margin:6px 0 10px;padding-left:18px}
- .for{display:inline-block;background:#ffffe1;border:1px solid #000;padding:2px 8px;font-size:12px;font-weight:bold}
+ .for{display:inline-block;background:#ece9e0;border:1px solid #000;padding:2px 8px;font-size:12px;font-weight:bold}
  .btn{display:inline-block;text-decoration:none;padding:6px 14px;margin:4px 6px 0 0}
  .btn.main{font-weight:bold;outline:1px solid #000}
  .mail{margin-top:14px!important;font-family:Tahoma,"Segoe UI",sans-serif}
@@ -66,14 +66,14 @@
  footer button{display:flex;align-items:center;gap:6px;padding:3px 9px;height:30px;white-space:nowrap;min-width:0}
  footer img{width:18px;height:18px}
  #start{font-weight:bold}
- .flag{width:16px;height:16px;background:conic-gradient(#3fb54a 25%,#f5c518 0 50%,#2f6fd6 0 75%,#e0533d 0);border:1px solid #000}
+ .flag{width:16px;height:16px;background:conic-gradient(#46be88 25%,#ecb450 0 50%,#4674a4 0 75%,#e05c50 0);border:1px solid #000}
  #tasks{display:flex;gap:4px;flex:1;min-width:0}
  #tasks button{width:190px;flex:0 1 190px;overflow:hidden;font-size:12px}
  #tasks button span{overflow:hidden;text-overflow:ellipsis}
  #tasks button.down{font-weight:bold;background:#ece9e0}
  #clock{border:2px solid;border-color:var(--mid) var(--hi) var(--hi) var(--mid);padding:3px 10px;font-size:12px;white-space:nowrap}
  #menu{position:fixed;left:3px;bottom:40px;z-index:1001;display:flex;padding:3px}
- #menu .side{background:linear-gradient(#3f7fd0,#0a246a);color:#fff;font-weight:bold;writing-mode:vertical-rl;transform:rotate(180deg);padding:8px 3px;letter-spacing:1px}
+ #menu .side{background:linear-gradient(#4a7ac8,#0a246a);color:#fff;font-weight:bold;writing-mode:vertical-rl;transform:rotate(180deg);padding:8px 3px;letter-spacing:1px}
  #menu .list{width:230px}
  #menu a{display:flex;align-items:center;gap:10px;padding:7px 10px;color:#000;text-decoration:none}
  #menu img{width:32px;height:32px}
