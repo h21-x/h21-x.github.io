@@ -69,14 +69,11 @@
  .mail button{padding:4px 12px;font-size:13px}
  .note .words{cursor:text}
  #note{outline:none;white-space:pre-wrap;overflow-wrap:anywhere;caret-color:currentColor}
- .caret{display:inline-block;width:2px;height:1.1em;vertical-align:text-bottom;background:currentColor;animation:blink 1.06s step-end infinite}
+ .caret{display:inline-block;width:2px;height:1.1em;vertical-align:-.2em;background:currentColor;animation:blink 1.06s step-end infinite}
  #note:focus+.caret,#note:not(:empty)+.caret{display:none}
  @keyframes blink{50%{opacity:0}}
- .note .type{margin-top:10px;cursor:text}
- #note{display:inline-block;min-width:2px;vertical-align:text-bottom}
- #note:not(:empty){display:block}
- .hint{opacity:.5;margin-left:3px}
- #note:not(:empty)~.hint{display:none}
+ #note{display:inline-block;min-width:2px;vertical-align:baseline}
+ #note:not(:empty){display:inline;vertical-align:baseline}
  .mail #send{padding:5px 10px 3px;height:44px;vertical-align:middle;font:bold 14px Tahoma,"Segoe UI",sans-serif}
  .mail #send:not([hidden]){display:inline-flex;align-items:center;gap:8px}
  .mail #showmail{height:44px;vertical-align:middle}
@@ -121,8 +118,7 @@
 <main class="stack">
  <section class="win wide" id="readme" data-title="readme.txt" data-icon="icon-readme"><div class="bar"><h2>readme.txt - Notepad</h2></div>
   <div class="body sunk note"><div class="words"><h1>Hi, this is H21x.</h1>
-   <p>I design programs that fix things I run into.<br>They are free to download.</p>
-   <p class="type"><span id="note" contenteditable="plaintext-only" spellcheck="false" role="textbox" aria-multiline="true" aria-label="Type a message to me"></span><span class="caret" aria-hidden="true"></span><span class="hint" aria-hidden="true">Type a message to me...</span></p>
+   <p>I design programs that fix things I run into.<br>They are free to download. <span id="note" contenteditable="plaintext-only" spellcheck="false" role="textbox" aria-multiline="true" aria-label="Type a message to me"></span><span class="caret" aria-hidden="true"></span></p>
    <p class="mail"><button id="showmail" title="Email me" aria-label="Email me" aria-expanded="false"><img src="icon-mail-32.png" srcset="icon-mail-64.png 2x" width="32" height="32" alt=""></button>
     <button id="send" hidden><img src="icon-mail-32.png" srcset="icon-mail-64.png 2x" width="32" height="32" alt="">Send</button> <span id="sendnote" role="status"></span>
     <span id="mailbox" hidden><a id="maillink"></a> <button id="copymail">Copy</button></span></p>
