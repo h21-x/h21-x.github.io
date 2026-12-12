@@ -272,30 +272,37 @@ api('users/h21-x/repos?per_page=100&sort=updated').then(list => {
     else if (ch === '▐') g.fillRect(x + W / 2, y, W / 2, H);
     else if (ch !== ' ') shade('░▒▓'.indexOf(ch) + 1, x, y, fg);
   }
-  const noise = Array.from({length: COLS * ROWS}, () => Math.random());
-  const STEPS = [null, '▓', '▒', '░', ' '];  // whole, then less and less, then gone
-  function draw(damage) {  // damage(column, noise): 0 = whole ... 1 = gone
-    g.fillStyle = '#000'; g.fillRect(0, 0, c.width, c.height);
-    for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) {
-      const [chars, fg, bg] = ART[y], step = STEPS[Math.round(Math.min(1, Math.max(0, damage(x, noise[y * COLS + x]))) * 4)];
-      if (step === null) put(chars[x], 8 + x * W, 8 + y * H, COLOUR[fg[x]], COLOUR[bg[x]]);
-      else if (chars[x] !== ' ') put(step, 8 + x * W, 8 + y * H, COLOUR[fg[x]], '#000');
-    }
+  // Each character is built once, bottom to top and left to right, and stays. Nothing is erased afterwards:
+  // a soft highlight just passes over the finished letters.
+  const LIGHT = {d: '#777777', a: '#D0D0D0', w: '#FFFFFF', b: '#2A2AE0', l: '#9090FF', k: '#000'};
+  const GROW = ['\u2591', '\u2592', '\u2593'];
+  const BUILD = 3.2, STEP = .5, EVERY = 7, SWEEP = 2.5;  // seconds
+  const shown = [];  // what each cell shows now, so only changed cells are drawn
+  function cell(x, y, state) {
+    const i = y * COLS + x;
+    if (shown[i] === state) return;
+    shown[i] = state;
+    const [chars, fg, bg] = ART[y], px = 8 + x * W, py = 8 + y * H;
+    if (state < 0) return put(' ', px, py, '#000', '#000');
+    if (state < 3) return chars[x] === ' ' && bg[x] === 'k' ? undefined : put(GROW[state], px, py, COLOUR[fg[x]], '#000');
+    const set = state === 4 ? LIGHT : COLOUR;
+    put(chars[x], px, py, set[fg[x]], set[bg[x]]);
   }
-  draw(() => 0);
-  const INTRO = 2.5, EVERY = 7, SWEEP = 4;  // seconds
-  let start, last = 0, whole = false;
+  g.fillStyle = '#000'; g.fillRect(0, 0, c.width, c.height);
+  let start, last = 0;
   function frame(now) {
     requestAnimationFrame(frame);
     start ??= now;
-    if (now - last < 60 || !c.offsetParent) return;
+    if (now - last < 40 || !c.offsetParent) return;
     last = now;
-    const t = (now - start) / 1000, wave = (t - INTRO) % EVERY - (EVERY - SWEEP);
-    if (t < INTRO) { whole = false; draw((x, r) => 1 - (t - x / COLS * 1.4 - r * .6) / .5); return; }
-    if (wave < 0) { if (!whole) draw(() => 0); whole = true; return; }
-    whole = false;
-    const front = -9 + wave / SWEEP * (COLS + 18);
-    draw((x, r) => 1.25 - Math.abs(x + r * 4 - front) / 7);
+    const t = (now - start) / 1000, wave = (t - BUILD - STEP) % EVERY - (EVERY - SWEEP);
+    const front = wave / SWEEP * (COLS + ROWS + 8) - 4;
+    for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) {
+      const age = t - (x / COLS * (BUILD - 1) + (ROWS - 1 - y) / ROWS);
+      let state = age < 0 ? -1 : age < STEP ? Math.floor(age / STEP * 3) : 3;
+      if (state === 3 && t > BUILD + STEP && wave >= 0 && Math.abs(x + y - front) < 2.5) state = 4;
+      cell(x, y, state);
+    }
   }
   requestAnimationFrame(frame);
 })();
