@@ -24,7 +24,7 @@ const KINDS = {bug: {hp: 1, speed: 1, heat: 1}, tough: {hp: 1, speed: 0.8, heat:
   trojan: {hp: 1, speed: 1, heat: 1.3}, worm: {hp: 1, speed: 0.9, heat: 2}, boss: {hp: 12, speed: 0.22, heat: 2.5}};
 const LOCK = {every: 4.5, hold: 3.5};   // the ransomware locks one of your parts
 // past wave five every wave bends a rule
-const TWISTS = [{name: 'OVERCLOCKED: faster bugs', speed: 1.25}, {name: 'HEATWAVE: hits burn hotter', heat: 1.5}, {name: 'NO SIGNAL: the grid goes dark', dark: true}];
+const TWISTS = [{name: 'OVERCLOCKED: faster bugs', speed: 1.25}, {name: 'HEATWAVE: hits burn hotter', heat: 1.5}, {name: 'NO SIGNAL: far bugs show only as dots', dark: true}];
 const twist = i => i < WAVES.length ? {} : TWISTS[(i - WAVES.length) % TWISTS.length];
 const ORDER = ['bug', 'tough', 'fast', 'good', 'trojan', 'worm'], PROBE = 2, SLOW = 3, COMBO = 0.6;
 const key = (x, y) => y * SIZE + x;
@@ -618,6 +618,10 @@ function drawBoard() {
   }
   for (const b of s.bugs) {
     const [x, y] = at(s, b);
+    // NO SIGNAL: a bug far from the CPU and from every Antivirus shows only as a dot
+    if (twist(s.wave).dark && b.kind !== 'boss' && b.d < s.tracks[b.track].length - 4.5 && ![...s.parts.values()].some(p => p.type === 'av' && reaches(p, x, y))) {
+      g.fillStyle = '#4f9a62'; g.fillRect(mid(x) - 5, mid(y) - 5, 10, 10); continue;
+    }
     g.save(); g.translate(mid(x), mid(y)); g.rotate(Math.sin(b.age * (b.kind === 'fast' ? 26 : 14)) * (b.kind === 'good' || b.masked ? 0.04 : 0.16));
     sprite(b.kind === 'trojan' ? (b.masked ? 'good' : 'bug') : b.kind, 0, 0, b.kind === 'boss' ? 8 : b.kind === 'tough' ? 6 : 5);
     g.restore();
@@ -733,7 +737,7 @@ function drop(d, px, py) {
 function start() {
   if (s.phase !== 'plan') return;
   run(s); card = null; chosen = null; menu = null; drag = null;
-  banner = {title: `WAVE ${s.wave + 1}`, sub: NEW[s.wave] || (s.wave >= 5 ? 'ENDLESS' : ''), left: 1.8}; say2('Tap the bugs.'); beep(300, 900, 0.18);
+  banner = {title: `WAVE ${s.wave + 1}`, sub: NEW[s.wave] || (s.wave >= 5 ? twist(s.wave).name || 'ENDLESS' : ''), left: 1.8}; say2('Tap the bugs.'); beep(300, 900, 0.18);
 }
 function chill() {
   if (paused || !throttle(s)) return;
