@@ -111,6 +111,7 @@
  <button data-open="readme"><img src="icon-readme-51.png" srcset="icon-readme-102.png 2x" width="51" height="51" alt=""><span>readme.txt</span></button>
  <button data-open="summarizer"><img src="icon-summarizer-51.png" srcset="icon-summarizer-102.png 2x" width="51" height="51" alt=""><span>Video Summarizer</span></button>
  <button data-open="power"><img src="icon-power-51.png" srcset="icon-power-102.png 2x" width="51" height="51" alt=""><span>MSI Power Control</span></button>
+ <button data-open="overheat"><img src="icon-overheat-51.png" srcset="icon-overheat-102.png 2x" width="51" height="51" alt=""><span>Overheat</span></button>
  <a href="https://github.com/h21-x"><img src="icon-github-51.png" srcset="icon-github-102.png 2x" width="51" height="51" alt=""><span>GitHub</span></a>
 </nav>
 <main class="stack">
@@ -154,6 +155,9 @@
    <a class="btn main" href="https://github.com/h21-x/msi-power-control/releases/latest">Download</a><a class="btn" href="https://h21-x.github.io/msi-power-control/">Read more</a><a class="btn" href="https://github.com/h21-x/msi-power-control">GitHub</a>
   </div>
   <div class="status"><span>Free download</span><span data-version="msi-power-control">Version 1.7.0</span></div></section>
+
+ <section class="win" id="overheat" data-title="Overheat" data-icon="icon-overheat" data-script="game.js?v=ee54c087" hidden><div class="bar"><h2>Overheat</h2></div>
+  <div class="body">Loading...</div></section>
 </main>
 </div>
 
@@ -161,6 +165,7 @@
  <a href="#readme" data-open="readme"><img src="icon-readme-32.png" srcset="icon-readme-64.png 2x" width="32" height="32" alt="">About and email</a>
  <a href="https://h21-x.github.io/gemini-video-summarizer/"><img src="icon-summarizer-32.png" srcset="icon-summarizer-64.png 2x" width="32" height="32" alt="">Video Summarizer</a>
  <a href="https://h21-x.github.io/msi-power-control/"><img src="icon-power-32.png" srcset="icon-power-64.png 2x" width="32" height="32" alt="">MSI Power Control</a>
+ <a href="#overheat" data-open="overheat"><img src="icon-overheat-32.png" srcset="icon-overheat-64.png 2x" width="32" height="32" alt="">Overheat (game)</a>
  <a href="https://github.com/h21-x?tab=repositories"><img src="icon-github-32.png" srcset="icon-github-64.png 2x" width="32" height="32" alt="">All my code</a>
 </div></div>
 <footer><button id="start" aria-expanded="false"><img class="px" src="icon-h21x.png?v=5" srcset="icon-h21x-36.png?v=5 2x" width="18" height="18" alt="">Start</button><div id="tasks"></div><span id="clock"></span></footer>
@@ -182,6 +187,10 @@ function hide(win){
 }
 function show(win){
   win.hidden = false; wins.get(win).hidden = false; focusWin(win);
+  if (win.dataset.script) {  // a game's code is fetched the first time its window opens
+    document.body.appendChild(Object.assign(document.createElement('script'), {src: win.dataset.script}));
+    delete win.dataset.script;
+  }
   win.scrollIntoView({behavior: 'smooth', block: 'nearest'});
   win.classList.remove('flash'); void win.offsetWidth; win.classList.add('flash');
 }
@@ -215,6 +224,7 @@ function wire(win){
   });
 }
 document.querySelectorAll('.win').forEach(wire);
+wins.get($('#overheat')).hidden = true;  // closed until opened from its icon
 focusWin($('#readme'));
 document.querySelectorAll('[data-open]').forEach(b => b.onclick = e => { e.preventDefault(); e.stopPropagation(); closeMenu(); show($('#' + b.dataset.open)); });
 
