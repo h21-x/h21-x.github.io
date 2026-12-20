@@ -1,26 +1,27 @@
 /* Overheat, a small game for the H21x homepage. Rules first (no DOM, so they can be tested), then the window. */
 (() => {
 'use strict';
-const SIZE = 8, START = 40, LIMIT = 100, HEAT = 8, WRONG = 6, FAN = 3;
-const TUNE = {recharge: 0.65, zap: 2.4};
+const SIZE = 8, START = 40, LIMIT = 100, HEAT = 4, WRONG = 6, FAN = 3, FANCOOL = 1.2;   // HEAT: degrees a second from a bug at the CPU
+const TUNE = {recharge: 0.12, zap: 2.4, heat: 12, near: 5, cool: 2.5};
 const CPU = [[3, 3], [4, 3], [3, 4], [4, 4]];
 const PARTS = {
   wall: {name: 'Firewall',  cost: 2, from: 1, tip: 'On a track: slows everything crossing it'},
   av:   {name: 'Antivirus', cost: 3, from: 1, tip: 'Beside a track: zaps a bug in reach'},
-  sink: {name: 'Heatsink',  cost: 1, from: 2, tip: 'Beside a track: bugs on it add half the heat'},
+  sink: {name: 'Heatsink',  cost: 1, from: 2, tip: 'Beside a track: bugs on it heat the CPU half as fast'},
   fan:  {name: 'Fan',       cost: 3, from: 3, tip: 'Off the track: cools the CPU, and speeds up an Antivirus beside it'}
 };
 // bursts x [ordinary, tough (2 hits), fast, good processes], seconds between bursts, seconds between arrivals
 // bursts x [ordinary, armoured (2 hits), fast, good processes, trojans, worms]
 const WAVES = [
   {tracks: 1, income: 5, bursts: 1, mix: [6, 0, 0, 0, 0, 0], rest: 0, gap: 2.2},
-  {tracks: 2, income: 2, bursts: 1, mix: [9, 1, 0, 3, 0, 0], rest: 0, gap: 1.5},
-  {tracks: 2, income: 3, bursts: 2, mix: [5, 1, 1, 2, 2, 0], rest: 5, gap: 0.8},
-  {tracks: 3, income: 2, bursts: 3, mix: [5, 4, 2, 2, 2, 2], rest: 6, gap: 0.2},
-  {tracks: 3, income: 3, bursts: 3, mix: [10, 8, 4, 2, 3, 5], rest: 6, gap: 0.14, boss: true}
+  {tracks: 2, income: 2, bursts: 1, mix: [14, 2, 0, 3, 0, 0], rest: 0, gap: 1.5},
+  {tracks: 2, income: 3, bursts: 2, mix: [8, 2, 2, 2, 3, 0], rest: 5, gap: 0.8},
+  {tracks: 3, income: 4, bursts: 3, mix: [6, 3, 3, 2, 2, 2], rest: 8, gap: 0.7},
+  {tracks: 3, income: 3, bursts: 3, mix: [16, 13, 6, 2, 5, 8], rest: 6, gap: 0.14, boss: true}
 ];
-const KINDS = {bug: {hp: 1, speed: 1}, tough: {hp: 2, speed: 0.8}, fast: {hp: 1, speed: 1.6}, good: {hp: 1, speed: 1},
-  trojan: {hp: 1, speed: 1}, worm: {hp: 1, speed: 0.9}, mite: {hp: 1, speed: 1.25, heat: 4}, boss: {hp: 18, speed: 0.22, heat: 45}};
+// one click kills any bug but the boss; `heat` is how hot a bug makes the CPU compared with an ordinary one
+const KINDS = {bug: {hp: 1, speed: 1, heat: 1}, tough: {hp: 1, speed: 0.8, heat: 1.6}, fast: {hp: 1, speed: 1.6, heat: 1}, good: {hp: 1, speed: 1, heat: 0},
+  trojan: {hp: 1, speed: 1, heat: 1.3}, worm: {hp: 1, speed: 0.9, heat: 2}, boss: {hp: 12, speed: 0.22, heat: 2.5}};
 const LOCK = {every: 4.5, hold: 3.5};   // the ransomware locks one of your parts
 // past wave five every wave bends a rule
 const TWISTS = [{name: 'OVERCLOCKED: faster bugs', speed: 1.25}, {name: 'HEATWAVE: hits burn hotter', heat: 1.5}, {name: 'NO SIGNAL: the grid goes dark', dark: true}];
@@ -29,14 +30,14 @@ const ORDER = ['bug', 'tough', 'fast', 'good', 'trojan', 'worm'], PROBE = 2, SLO
 const key = (x, y) => y * SIZE + x;
 // one of three after every wave; `max` is how often it can be taken
 const PERKS = {
-  swat:   {name: 'Quick hands',     text: 'Swatter recharges 15% faster', max: 2},
+  swat:   {name: 'Big cursor',      text: 'Swat reach +25%', max: 2},
   splash: {name: 'Shockwave',       text: 'A swat also hits bugs beside it', max: 1},
   chain:  {name: 'Chain zap',       text: 'Each zap jumps to a second bug', max: 1},
   zap:    {name: 'New signatures',  text: 'Antivirus zaps 20% faster', max: 2},
   wall:   {name: 'Hard firewall',   text: 'Firewalls slow far harder', max: 1},
   charge: {name: 'Second wind',     text: 'One more throttle each wave', max: 2},
   cash:   {name: 'Overtime',        text: '+3 budget now', max: 9},
-  cool:   {name: 'Thermal paste',   text: 'CPU cools 15\u00b0 now', max: 9}
+  chill:  {name: 'Cold plate',      text: 'Bugs heat the CPU 15% slower', max: 3}
 };
 const has = (s, id) => s.perks[id] || 0;
 // past wave five the last wave keeps growing
@@ -107,7 +108,7 @@ function remove(s, x, y) {
 }
 
 function coming(s) {
-  const w = waveDef(s.wave), names = ['bugs', 'armoured', 'fast', 'good', 'trojans', 'worms'];
+  const w = waveDef(s.wave), names = ['bugs', 'heavy', 'fast', 'good', 'trojans', 'worms'];
   return w.mix.map((n, i) => n ? `${n * w.bursts} ${names[i]}` : '').filter(Boolean).join(', ') +
     (w.bursts > 1 ? ` in ${w.bursts} bursts` : '') + (w.boss ? ' and RANSOMWARE' : '') + (twist(s.wave).name ? '. ' + twist(s.wave).name : s.wave >= PROBE ? '. They probe your weakest track' : '');
 }
@@ -140,9 +141,9 @@ function run(s) {
     for (const kind of list) { s.queue.push({at, kind, track: route(s, n)}); at += w.gap; }
   }
   const enemies = s.queue.filter(q => q.kind !== 'good');
-  s.tally = {bugs: enemies.length, hits: enemies.reduce((sum, q) => sum + KINDS[q.kind].hp, 0), saved: 0, byParts: 0, byTap: 0, wrong: 0};
+  s.tally = {bugs: enemies.length, hits: enemies.reduce((sum, q) => sum + KINDS[q.kind].hp, 0), saved: 0, heat: 0, byParts: 0, byTap: 0, wrong: 0};
   if (w.boss) { s.queue.push({at: s.queue[s.queue.length - 1].at * 0.6, kind: 'boss', track: route(s, n)}); s.queue.sort((a, b) => a.at - b.at); }
-  s.bugs = []; s.time = 0; s.ready = 0; s.phase = 'run'; s.slow = 0; for (const p of s.parts.values()) p.locked = 0; s.charges = s.wave >= 1 ? 1 + has(s, 'charge') : 0; s.bonus = 0;
+  s.bugs = []; s.time = 0; s.ready = 0; s.phase = 'run'; s.rate = 0; s.slow = 0; for (const p of s.parts.values()) p.locked = 0; s.charges = s.wave >= 1 ? 1 + has(s, 'charge') : 0; s.bonus = 0;
   for (const p of s.parts.values()) p.wait = p.type === 'fan' ? FAN : 0;
 }
 
@@ -155,6 +156,7 @@ function step(s, dt, events) {
   if (s.phase !== 'run') return;
   s.time += dt; s.ready = Math.max(0, s.ready - dt);
   const pace = s.slow > 0 ? 0.3 : 1; s.slow = Math.max(0, s.slow - dt);
+  let load = 0;
   while (s.queue.length && s.queue[0].at <= s.time) {
     const q = s.queue.shift();
     s.bugs.push({kind: q.kind, track: q.track, d: 0, hp: KINDS[q.kind].hp + (q.kind === 'boss' ? 4 * Math.max(0, Math.floor(s.wave / 5)) : 0), age: 0, masked: q.kind === 'trojan', lockIn: 2});
@@ -168,24 +170,30 @@ function step(s, dt, events) {
       b.lockIn = LOCK.every;
       if (free.length) { const p = free[Math.floor(s.rng() * free.length)]; p.locked = LOCK.hold; if (events) events.push({type: 'lock', at: [p.x, p.y]}); }
     }
-    b.d += dt * pace * (twist(s.wave).speed || 1) * KINDS[b.kind].speed * (wall && wall.type === 'wall' && !(wall.locked > 0) ? (has(s, 'wall') ? 0.18 : 0.35) : 1);
+    const last = s.tracks[b.track].length - 1;
+    if (!b.latched) b.d += dt * pace * (twist(s.wave).speed || 1) * KINDS[b.kind].speed * (wall && wall.type === 'wall' && !(wall.locked > 0) ? (has(s, 'wall') ? 0.18 : 0.35) : 1);
     // a trojan shows itself near an Antivirus, or once it is most of the way in
-    if (b.masked && (b.d > s.tracks[b.track].length * 0.65 || [...s.parts.values()].some(p => p.type === 'av' && reaches(p, x, y)))) b.masked = false;
-    if (b.d >= s.tracks[b.track].length - 1) {
-      b.gone = true;
-      if (b.kind !== 'good') {
-        const cooled = [...s.parts.values()].some(p => p.type === 'sink' && beside(s.tracks[b.track], p.x, p.y));
-        const full = (KINDS[b.kind].heat || HEAT) * (twist(s.wave).heat || 1), heat = cooled ? full / 2 : full;
-        s.temp += heat; s.streak = 0; if (cooled) s.tally.saved += full / 2;
-        if (events) events.push({type: 'heat', heat});
-      }
+    if (b.masked && (b.d > last * 0.65 || [...s.parts.values()].some(p => p.type === 'av' && reaches(p, x, y)))) b.masked = false;
+    if (b.d >= last) {
+      if (b.kind === 'good') b.gone = true;   // a good process just passes through
+      else if (!b.latched) { b.latched = true; b.d = last; s.streak = 0; if (events) events.push({type: 'latch'}); }
+    }
+    // a bug heats the CPU more the closer it is, and keeps heating it for as long as it lives
+    if (b.kind !== 'good' && !b.gone) {
+      const cooled = [...s.parts.values()].some(p => p.type === 'sink' && beside(s.tracks[b.track], p.x, p.y)),
+        close = Math.max(0, Math.min(1, 1 - (last - b.d) / TUNE.near));
+      load += TUNE.heat * KINDS[b.kind].heat * close * (cooled ? 0.5 : 1) * (twist(s.wave).heat || 1) * 0.85 ** has(s, 'chill');
     }
   }
+  const fans = [...s.parts.values()].filter(p => p.type === 'fan' && !(p.locked > 0)).length * FANCOOL;
+  s.rate = load > 0 ? load - fans : -(TUNE.cool + fans);
+  s.tally.heat += Math.max(0, s.rate) * dt;
+  s.temp = Math.max(START, Math.min(LIMIT, s.temp + s.rate * dt));
   for (const p of s.parts.values()) {
     if (p.locked > 0) { p.locked -= dt; continue; }
     p.wait -= dt;
     if (p.wait > 0) continue;
-    if (p.type === 'fan') { p.wait = FAN; s.temp = Math.max(START, s.temp - 1); }
+    if (p.type === 'fan') continue;
     if (p.type === 'av') {
       let best = null;
       for (const b of s.bugs) {
@@ -195,7 +203,7 @@ function step(s, dt, events) {
       }
       if (best) {
         const fanned = [...s.parts.values()].some(f => f.type === 'fan' && reaches(p, f.x, f.y));
-        p.wait = TUNE.zap * (fanned ? COMBO : 1) * 0.8 ** has(s, 'zap'); s.tally.byParts++; s.tally.saved += (KINDS[best.kind].heat || HEAT) / KINDS[best.kind].hp;
+        p.wait = TUNE.zap * (fanned ? COMBO : 1) * 0.8 ** has(s, 'zap'); s.tally.byParts++;
         if (--best.hp <= 0) best.gone = true;
         if (events) events.push({type: 'zap', from: [p.x, p.y], to: at(s, best)});
         if (has(s, 'chain')) {
@@ -213,25 +221,28 @@ function step(s, dt, events) {
 /* A tap swats the nearest bug within reach; a good process only when no bug is under the finger. */
 function swat(s, x, y) {
   if (s.phase !== 'run' || s.ready > 0) return null;
-  let best = null, score = 0.7;
-  for (const b of s.bugs) {
-    const [bx, by] = at(s, b), d = Math.hypot(bx - x, by - y) + (b.kind === 'good' ? 0.3 : 0);
+  const reach = 0.9 * (1 + 0.25 * has(s, 'swat'));
+  let best = null, score = reach;
+  for (const b of s.bugs) {   // a bug under the finger always wins over a good process beside it
+    if (b.kind === 'good') continue;
+    const [bx, by] = at(s, b), d = Math.hypot(bx - x, by - y);
     if (d < score) { best = b; score = d; }
   }
+  if (!best) for (const b of s.bugs) {   // a good process is hit only when it is clearly the one tapped
+    if (b.kind !== 'good') continue;
+    const [bx, by] = at(s, b), d = Math.hypot(bx - x, by - y);
+    if (d < 0.5 && d < score) { best = b; score = d; }
+  }
   if (!best) return null;
-  s.ready = TUNE.recharge * 0.85 ** has(s, 'swat');
+  s.ready = TUNE.recharge;
   if (best.kind === 'good') { best.gone = true; s.temp = Math.min(LIMIT, s.temp + WRONG); s.tally.wrong++; s.streak = 0; }
   else {
     s.bonus += Math.min(++s.streak, 10); s.total += Math.min(s.streak, 10);   // a clean run of hits is worth more and more
     if (has(s, 'splash')) {
       const [bx, by] = at(s, best);
-      for (const b of s.bugs) if (b !== best && b.kind !== 'good' && !b.masked && Math.hypot(at(s, b)[0] - bx, at(s, b)[1] - by) <= 0.75) { s.tally.byTap++; if (--b.hp <= 0) b.gone = true; }
+      for (const b of s.bugs) if (b !== best && b.kind !== 'good' && !b.masked && Math.hypot(at(s, b)[0] - bx, at(s, b)[1] - by) <= 1) { s.tally.byTap++; if (--b.hp <= 0) b.gone = true; }
     }
     s.tally.byTap++; if (--best.hp <= 0) best.gone = true;
-    if (best.gone && best.kind === 'worm') {   // a swatted worm breaks in two; a zapped one does not
-      s.tally.hits += 2;
-      for (const d of [0.5, -0.35]) s.bugs.push({kind: 'mite', track: best.track, d: Math.max(0, Math.min(s.tracks[best.track].length - 1.6, best.d + d)), hp: 1, age: 0});
-    }
   }
   s.bugs = s.bugs.filter(b => !b.gone);
   if (s.temp >= LIMIT) finish(s, false);
@@ -241,13 +252,13 @@ function swat(s, x, y) {
 
 function finish(s, survived) {
   const t = s.tally, left = t.hits - t.byParts;
-  const planning = Math.round(40 * Math.min(1, t.saved / (HEAT * t.bugs)));
+  const planning = Math.round(40 * Math.max(0, Math.min(1, 1 - t.heat / 90)));   // the less heat the CPU took, the better the plan
   const tapping = left > 0 ? Math.round(30 * Math.min(1, t.byTap / left)) : 30;
   const spotting = Math.max(0, 30 - 10 * t.wrong);
   s.result = {survived, planning, tapping, spotting, points: planning + tapping + spotting};
   s.total += s.result.points;
   s.phase = !survived ? 'lost' : s.wave === WAVES.length - 1 ? 'won' : 'done';
-  const open = Object.keys(PERKS).filter(id => has(s, id) < PERKS[id].max && (id !== 'cool' || s.temp > START));
+  const open = Object.keys(PERKS).filter(id => has(s, id) < PERKS[id].max);
   for (let i = open.length - 1; i > 0; i--) { const j = Math.floor(s.rng() * (i + 1)); [open[i], open[j]] = [open[j], open[i]]; }
   s.offer = survived ? open.slice(0, 3) : [];
 }
@@ -256,9 +267,9 @@ function next(s, perk) {   // on to the next wave, with the chosen upgrade; also
   if (PERKS[perk] && s.offer.includes(perk)) {
     s.perks[perk] = has(s, perk) + 1;
     if (perk === 'cash') s.budget += 3;
-    if (perk === 'cool') s.temp = Math.max(START, s.temp - 15);
   }
-  s.budget += waveDef(s.wave + 1).income; s.wave++; s.phase = 'plan'; s.result = null; s.offer = [];
+  s.temp = START; s.budget += waveDef(s.wave + 1).income; s.wave++;   // the CPU cools down between waves
+  s.phase = 'plan'; s.result = null; s.offer = [];
 }
 
 const core = {SIZE, START, LIMIT, PARTS, WAVES, CPU, create, refusal, place, remove, run, step, swat, next, at, onTrack, beside, liveTracks, key, coming, cover, throttle, waveDef, twist, PERKS, KINDS, TUNE};
@@ -353,6 +364,21 @@ const src = document.createElement('canvas'), g = src.getContext('2d');
 const narrow = matchMedia('(max-width:700px)');
 const BEST = 'h21x-overheat';
 const best = () => { try { return +localStorage.getItem(BEST) || 0; } catch (e) { return 0; } };
+// the five best runs, kept in this browser
+const SCORES = 'h21x-overheat-scores';
+function board() {
+  try {
+    const list = JSON.parse(localStorage.getItem(SCORES));
+    if (Array.isArray(list)) return list.filter(e => e && e.p > 0).slice(0, 5);
+  } catch (e) {}
+  return best() ? [{p: best(), w: 0, id: 0}] : [];
+}
+function keep(id, points, wave) {   // one line per run, updated as the run goes on
+  if (!points) return;
+  const list = board().filter(e => e.id !== id).concat({p: points, w: wave, id}).sort((a, b) => b.p - a.p).slice(0, 5);
+  try { localStorage.setItem(SCORES, JSON.stringify(list)); localStorage.setItem(BEST, list[0].p); } catch (e) {}
+}
+const row = (e, i, id) => `${e.id === id ? '\u25b6' : ' '}${i + 1}. ${String(e.p).padStart(6)}  ${e.w ? 'wave ' + String(e.w).padEnd(2) : '       '}`;
 let s, menu = null, drag = null, chosen = null, paused = false, frame = 0, last = 0, zaps = [], shake = 0, note = '', dirty = true, card = null, hits = [];
 
 // ---------- the tube: curved glass, scan lines, and a fault now and then. It draws only when something changes.
@@ -545,6 +571,7 @@ function face(x, y, t) {
   if (mood === 2) { px(-11, -2, 1, 1, '#8fd0ff'); px(-12, -1, 3, 2, '#8fd0ff'); }
 }
 
+const trend = () => s.phase !== 'run' ? '' : s.rate > 0.3 ? ' \u25b2' : s.rate < -0.3 ? ' \u25bc' : '';
 const C = 80, mid = v => v * C + C / 2;   // one square is 80 canvas dots
 function drawBoard() {
   g.save(); g.beginPath(); g.rect(0, 0, 640, 640); g.clip(); g.fillStyle = '#1f4a35'; g.fillRect(0, 0, 640, 640);
@@ -598,7 +625,7 @@ function drawBoard() {
       g.fillStyle = '#000'; g.fillRect(mid(x) - 46, mid(y) - 62, 92, 12); g.fillStyle = '#ff5a48'; g.fillRect(mid(x) - 44, mid(y) - 60, 88 * b.hp / full, 8); }
     if (b.masked && b.age % 1.2 < 0.22) { g.fillStyle = '#ff2a1a'; g.fillRect(mid(x) - 10, mid(y) - 7, 6, 6); g.fillRect(mid(x) + 5, mid(y) - 7, 6, 6); }   // the tell
     if (b.kind === 'trojan' && !b.masked) { g.strokeStyle = '#59c46a'; g.lineWidth = 3; g.strokeRect(mid(x) - 22, mid(y) - 20, 44, 40); }
-    if (b.kind === 'tough' && b.hp === 1) { g.fillStyle = '#fff'; g.fillRect(mid(x) - 3, mid(y) - 24, 6, 14); }
+    if (b.latched) { g.strokeStyle = Math.floor(b.age * 6) % 2 ? '#ff5a48' : '#ffb0a0'; g.lineWidth = 3; g.strokeRect(mid(x) - 28, mid(y) - 28, 56, 56); }
   }
   g.strokeStyle = '#8fd0ff'; g.lineWidth = 5;
   for (const z of zaps) { g.beginPath(); g.moveTo(mid(z.from[0]), mid(z.from[1])); g.lineTo(mid(z.to[0]), mid(z.to[1])); g.stroke(); }
@@ -612,18 +639,18 @@ function drawBoard() {
 }
 
 const HINTS = [
-  'Drag a part onto the board, or tap it to see where it fits. Try a Firewall and an Antivirus.',
+  'Heat rises while bugs are near the CPU and falls when they are dead. One click kills a bug.',
   'Green processes are good: let them through. THROTTLE slows everything, once a wave.',
   'Trojans pose as green ones: watch for red eyes. Bugs now pick your weakest track.',
-  'Worms split in two when tapped. An Antivirus kills them whole.',
+  'Worms burn twice as hot. Click them first.',
   'Everything at once. A Fan beside an Antivirus makes it zap faster.'
 ];
 let flash = null, intro = true, banner = null, introTime = 0;
 // block letters drawn by hand, 5 squares wide and 7 high
 const GLYPHS = {O: '.###.#...##...##...##...##...#.###.', V: '#...##...##...##...##...#.#.#...#..', E: '######....#....####.#....#....#####', R: '####.#...##...#####.#.#..#..#.#...#',
   H: '#...##...##...#######...##...##...#', A: '.###.#...##...#######...##...##...#', T: '#####..#....#....#....#....#....#..'};
-const TEASE = ['', 'Something green is coming. Don\u2019t hit it.', 'Some of the green ones are lying.', 'It multiplies when you hurt it.', 'Something big wants your files.'];
-const NEW = ['', 'GREEN PROCESSES + THROTTLE', 'TROJANS: WATCH THE EYES', 'WORMS: THEY SPLIT', 'EVERYTHING AT ONCE'];
+const TEASE = ['', 'Something green is coming. Don\u2019t hit it.', 'Some of the green ones are lying.', 'It burns twice as hot.', 'Something big wants your files.'];
+const NEW = ['', 'GREEN PROCESSES + THROTTLE', 'TROJANS: WATCH THE EYES', 'WORMS: TWICE THE HEAT', 'EVERYTHING AT ONCE'];
 const RANKS = [[0, 'INTERN'], [2, 'HELPDESK'], [3, 'TECHNICIAN'], [4, 'SYSADMIN'], [5, 'ROOT'], [8, 'KERNEL LEGEND']];
 const rank = cleared => RANKS.filter(r => cleared >= r[0]).at(-1)[1];
 function logo(x, y, unit) {
@@ -649,7 +676,9 @@ function title(W, H) {
   });
   g.restore();
   if (Math.floor(introTime * 2) % 2 === 0) text('\u25b6  CLICK TO START', cx, y + 170, 32, '#fff', 'center');
-  text(best() ? `Best score ${best()}` : 'Five waves. One CPU. Then endless.', cx, y + 224, 20, '#ffe682', 'center');
+  const list = board();
+  if (!list.length) text('Five waves. One CPU. Then endless.', cx, y + 224, 20, '#ffe682', 'center');
+  else { text('HIGH SCORES', cx, y + 222, 22, '#ffe682', 'center'); list.forEach((e, i) => text(row(e, i), cx, y + 250 + i * 25, 19, i ? '#cfe8d4' : '#fff', 'center')); }
   hits = [{x: 0, y: 0, w: W, h: H, id: 'start', action: () => { intro = false; dirty = true; beep(500, 1000, 0.2, 'triangle', 0.06); }}];
 }
 const locked = id => s.wave + 1 < PARTS[id].from;
@@ -719,11 +748,11 @@ function sound() { loud = !loud; try { localStorage.setItem(SOUND, loud ? '1' : 
 function ended() {
   const r = s.result, lines = [`Planning ${r.planning}/40`, `Tapping ${r.tapping}/30`, `Spotting ${r.spotting}/30`];
   const old = best(), record = s.total > old;
-  if (record) try { localStorage.setItem(BEST, s.total); } catch (e) {}
+  keep(runId, s.total, s.wave + 1);
   const score = `Score ${s.total}` + (record ? ': a new best' : `, best ${old}`);
   if (s.phase === 'done') card = {title: `Wave ${s.wave + 1} clear`, lines: [`+${r.points} points, +${s.bonus} streak`, 'NEXT: ' + (TEASE[s.wave + 1] || twist(s.wave + 1).name || '???'), 'Pick one upgrade:'], perks: s.offer};
   else if (s.phase === 'won') card = {title: 'You kept it cool!', lines: [`Rank: ${rank(5)}`, ...lines, score, 'Keep going? Pick an upgrade:'], perks: s.offer, again: true};
-  else card = {title: 'Overheated!', lines: [`Rank: ${rank(s.wave)}`, `You fell in wave ${s.wave + 1}`, score], label: 'One more go'};
+  else card = {title: 'Overheated!', lines: [`Rank: ${rank(s.wave)}`, `You fell in wave ${s.wave + 1}`, score, ...(board().length ? ['HIGH SCORES', ...board().map((e, i) => row(e, i, runId))] : [])], label: 'One more go'};
   dirty = true;
   if (s.phase === 'lost') beep(300, 40, 0.7, 'sawtooth', 0.06);
   else { beep(520, 780, 0.12); setTimeout(() => beep(780, 1180, 0.16), 130); }
@@ -735,7 +764,8 @@ function proceed() {
 function choose(perk) {
   next(s, perk); card = null; note = ''; chosen = null; menu = null; dirty = true; beep(600, 1200, 0.15, 'triangle', 0.05);
 }
-function fresh() { s = create(Date.now() % 2147483647); chosen = null; menu = null; drag = null; paused = false; card = null; note = ''; bits = []; notes = []; rings = []; zaps = []; dirty = true; }
+let runId = Date.now();
+function fresh() { runId = Date.now(); s = create(Date.now() % 2147483647); chosen = null; menu = null; drag = null; paused = false; card = null; note = ''; bits = []; notes = []; rings = []; zaps = []; dirty = true; }
 
 // ---------- what is on the screen
 const FONT = (size, bold = true) => `${bold ? 'bold ' : ''}${size}px "Lucida Console",Consolas,monospace`;
@@ -787,17 +817,18 @@ function paint() {
   };
   const small = (x, y, w, h, label, action, id, on) => { button(x, y, w, h, action, id, on ? '#2f8f4e' : '#12291f', '#6fbf8a'); text(label, x + w / 2, y + h / 2 + 7, 19, '#e6f6ea', 'center'); };
   if (tall) {
-    text(`TEMP ${Math.round(s.temp)}\u00b0`, 16, 744, 22, hot); bar(176, 726, 236); text(s.wave < 5 ? `Wave ${s.wave + 1}/5` : `Wave ${s.wave + 1}`, 430, 744, 22); text(`Budget ${s.budget}`, 704, 744, 22, '#f2c230', 'right');
-    text(info, 16, 775, 18, '#9fd8b0');
+    text(`TEMP ${Math.round(s.temp)}\u00b0${trend()}`, 16, 744, 22, hot); bar(176, 726, 236); text(s.wave < 5 ? `Wave ${s.wave + 1}/5` : `Wave ${s.wave + 1}`, 430, 744, 22); text(`Budget ${s.budget}`, 704, 744, 22, '#f2c230', 'right');
+    wrap(info, 16, 767, 500, 15, '#9fd8b0', 2);
+    text(`Score ${s.total}`, 704, 767, 17, '#ffe682', 'right'); text(`Best ${Math.max(best(), s.total)}`, 704, 784, 15, '#cfe8d4', 'right');
     ids.forEach((id, i) => partButton(id, 16 + i * 174, 788, 166, 90, true));
     runAt(16, 890, 340, 54); small(372, 890, 156, 54, loud ? 'Sound on' : 'Sound off', sound, 'snd', loud); small(548, 890, 156, 54, paused ? 'Resume' : 'Pause', () => pause(!paused), 'pause', paused);
     wrap(note || hintText(), 16, 966, 688, 18, '#cfe8d4', 2);
   } else {
     const x = 720, w = 224;
-    text(`TEMP ${Math.round(s.temp)}\u00b0C`, x, 38, 25, hot); bar(x, 48, w);
+    text(`TEMP ${Math.round(s.temp)}\u00b0${trend()}`, x, 38, 25, hot); bar(x, 48, w);
     text(s.wave < 5 ? `Wave ${s.wave + 1}/5` : `Wave ${s.wave + 1}`, x, 96, 21); text(`Budget ${s.budget}`, x + w, 96, 21, '#f2c230', 'right');
     wrap(info, x, 124, w, 17, '#9fd8b0', 2);
-    text(`Score ${s.total}`, x + w, 540, 20, '#ffe682', 'right');
+    text(`Score ${s.total}`, x, 540, 17, '#ffe682'); text(`Best ${Math.max(best(), s.total)}`, x + w, 540, 17, '#cfe8d4', 'right');
     ids.forEach((id, i) => partButton(id, x, 166 + i * 72, w, 64));
     runAt(x, 458, w, 62);
     wrap(note || hintText(), x, 568, w, 18, '#cfe8d4', 4);
@@ -863,7 +894,7 @@ function loop(stamp) {
       if (e.type === 'zap') { zaps.push({...e, left: 0.12}); splat(e.to[0], e.to[1], '#8fd0ff'); beep(900, 300, 0.07, 'sawtooth', 0.02); }
       else if (e.type === 'boss') { shake = 0.5; glitch('tear', 0.8, 0.4); banner = {title: 'RANSOMWARE', sub: 'IT LOCKS YOUR PARTS. HIT IT!', left: 2.2}; beep(70, 50, 0.8, 'sawtooth', 0.08); }
       else if (e.type === 'lock') { glitch('tear', 0.3, 0.6); say('LOCKED', mid(e.at[0]), mid(e.at[1]) - 30, '#ff8a80'); beep(220, 90, 0.3, 'square', 0.04); }
-      else { shake = 0.25; glitch('tear', 0.25, 0.45); say(`+${e.heat}\u00b0`, 320, 236, '#ff8a80'); beep(160, 60, 0.22); }
+      else if (e.type === 'latch') { shake = Math.max(shake, 0.12); beep(160, 60, 0.12); }
     }
     if (s.phase !== 'run') ended();
     dirty = true;
@@ -993,8 +1024,8 @@ host.querySelector('.keys .run').onclick = start;
 const bar = win.querySelector('.bar'), name = bar.querySelector('h2'), guide = document.createElement('div');
 guide.className = 'oh-guide'; guide.hidden = true; guide.setAttribute('role', 'tooltip');
 guide.innerHTML = `<b>Keep the CPU under 100\u00b0C for 5 waves.</b>
-  <ol><li>Drag parts onto the lit squares (or tap a part, then a square).</li><li>Press <strong>RUN</strong>.</li><li>Tap the bugs. Let the green ones through.</li><li>Use <strong>THROTTLE</strong> when they bunch up.</li></ol>
-  <p><strong>Trojans</strong> look green but flash red eyes.<br><strong>Worms</strong> split when tapped; let an Antivirus take them.<br>Bugs attack your weakest track.</p>
+  <ol><li>Drag parts onto the lit squares (or tap a part, then a square).</li><li>Press <strong>RUN</strong>.</li><li>Click the bugs: one click kills one. Let the green ones through.</li><li>Use <strong>THROTTLE</strong> when they bunch up.</li></ol>
+  <p><strong>Trojans</strong> look green but flash red eyes.<br><strong>Worms</strong> burn twice as hot: click them first.<br>Bugs attack your weakest track.</p>
   <p><strong>Firewall</strong> slows bugs (on a track)<br><strong>Antivirus</strong> zaps them (beside a track)<br><strong>Heatsink</strong> halves their heat (beside a track)<br><strong>Fan</strong> cools, and speeds up an Antivirus beside it</p>
   <p>Drag a part off the board to get its cost back.<br>The monitor's power button and knobs work too.</p>`;
 win.appendChild(guide);
