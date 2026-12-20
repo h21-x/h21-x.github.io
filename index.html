@@ -32,9 +32,15 @@
  .icons img{width:51px;height:51px;display:block;margin:0 auto 5px}
  .icons span{padding:0 3px}
  .icons :hover span,.icons :focus-visible span{background:#0a246a;outline:1px dotted #fff}
+ .icons [data-tip]{position:relative}
+ .icons [data-tip]:hover::after,.icons [data-tip]:focus-visible::after{content:attr(data-tip);position:absolute;left:calc(100% + 2px);top:8px;z-index:950;width:max-content;max-width:190px;background:#ffffe1;color:#111;border:1px solid #000;box-shadow:2px 2px 0 #0006;padding:3px 8px;font-size:12px;line-height:16px;text-align:left;text-shadow:none;pointer-events:none}
+ @media (max-width:700px){.icons [data-tip]::after{display:none}}
  .stack{display:flex;flex-wrap:wrap;justify-content:center;gap:20px;align-items:stretch;min-width:0;max-width:1008px;margin:0 auto}
  .win{position:relative;padding:3px;box-shadow:inset -1px -1px var(--mid),5px 5px 0 #0005;display:flex;flex-direction:column;min-width:0}
  .wide,.win.max{width:100%}
+ #overheat{position:fixed;top:0;left:0;--w:min(920px,(100vh - 140px)*1.294 + 30px,100vw);width:var(--w);min-width:min(600px,100vw);margin:6px 0 0 max(0px,(100vw - var(--w))/2);max-height:calc(100vh - 48px);overflow:auto}
+ #overheat.max{width:100vw;margin:0}
+ @media (max-width:700px){#overheat{width:100vw;min-width:0;margin:0}}
  .win[data-repo],.win[id^=repo-]{width:494px;max-width:100%;zoom:.805}   /* the whole window scaled: 70% of full size, then 15% up */
  .win.max[data-repo]{width:100%;zoom:1}
  .note{display:flex;flex-wrap:wrap;gap:18px;align-items:center;justify-content:space-between}
@@ -109,10 +115,10 @@
 <div class="desk">
 <nav class="icons" aria-label="Shortcuts">
  <button data-open="readme"><img src="icon-readme-51.png" srcset="icon-readme-102.png 2x" width="51" height="51" alt=""><span>readme.txt</span></button>
- <button data-open="summarizer"><img src="icon-summarizer-51.png" srcset="icon-summarizer-102.png 2x" width="51" height="51" alt=""><span>Video Summarizer</span></button>
- <button data-open="power"><img src="icon-power-51.png" srcset="icon-power-102.png 2x" width="51" height="51" alt=""><span>MSI Power Control</span></button>
- <button data-open="overheat"><img src="icon-overheat-51.png" srcset="icon-overheat-102.png 2x" width="51" height="51" alt=""><span>Overheat</span></button>
- <a href="https://github.com/h21-x"><img src="icon-github-51.png" srcset="icon-github-102.png 2x" width="51" height="51" alt=""><span>GitHub</span></a>
+ <button data-tip="App: turns any video into written notes" data-open="summarizer"><img src="icon-summarizer-51.png" srcset="icon-summarizer-102.png 2x" width="51" height="51" alt=""><span>Video Summarizer</span></button>
+ <button data-tip="App: power, fan and battery control for MSI laptops" data-open="power"><img src="icon-power-51.png" srcset="icon-power-102.png 2x" width="51" height="51" alt=""><span>MSI Power Control</span></button>
+ <button data-tip="Game: defend the CPU from bugs before it overheats" data-open="overheat"><img src="icon-overheat-51.png" srcset="icon-overheat-102.png 2x" width="51" height="51" alt=""><span>Overheat</span></button>
+ <a data-tip="Code: the source of every program here" href="https://github.com/h21-x"><img src="icon-github-51.png" srcset="icon-github-102.png 2x" width="51" height="51" alt=""><span>GitHub</span></a>
 </nav>
 <main class="stack">
  <section class="win wide" id="readme" data-title="readme.txt" data-icon="icon-readme"><div class="bar"><h2>readme.txt - Notepad</h2></div>
@@ -156,7 +162,7 @@
   </div>
   <div class="status"><span>Free download</span><span data-version="msi-power-control">Version 1.7.0</span></div></section>
 
- <section class="win" id="overheat" data-title="Overheat" data-icon="icon-overheat" data-script="game.js?v=ee54c087" hidden><div class="bar"><h2>Overheat</h2></div>
+ <section class="win" id="overheat" data-title="Overheat" data-icon="icon-overheat" data-script="game.js?v=002bc41c" hidden><div class="bar"><h2>Overheat</h2></div>
   <div class="body">Loading...</div></section>
 </main>
 </div>
